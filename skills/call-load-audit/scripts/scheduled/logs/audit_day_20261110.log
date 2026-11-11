@@ -1,0 +1,20 @@
+﻿=== 2026-11-10T10:25:24.5974714-08:00 call-load-audit DAY START ===
+≡ƒô₧ Call ΓåÆ HotHawk Load Audit ΓÇö Daily ΓÇö 2026-11-09
+Γ£à all loaded  ┬╖  23 calls / 23 people  ┬╖  23 loaded, 0 missing
+```
+principal        User          Company Name                 # of Calls
+---------------  ------------  ---------------------------  ----------
+atw              Ericka        Hartwell Corporation         3
+atw              Ericka        Solar Turbines Incorporated  6
+general-foundry  Ericka        Masimo                       3
+lnp              Ericka        Frontgrade Technologies      3
+tmx              Ericka        Helion Energy Inc            2
+vrc              Ericka        First Brands Group - EMEA    6
+-                -             -                            -
+                 TOTAL Ericka                               23
+```
+
+discord: posted
+
+RESULT: ok - {"mode": "day", "window": ["2026-11-09", "2026-11-09"], "total_calls": 23, "people": 23, "loaded": 23, "missing": 0, "systemic": false}
+=== 2026-11-10T10:34:21.8784374-08:00 call-load-audit DAY END (exit 0) ===

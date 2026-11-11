@@ -1,0 +1,31 @@
+﻿=== 2026-11-09T10:19:56.3862896-08:00 call-load-audit DAY START ===
+≡ƒô₧ Call ΓåÆ HotHawk Load Audit ΓÇö Daily ΓÇö 2026-11-06
+ΓÜá∩╕Å 5 NOT loaded  ┬╖  26 calls / 26 people  ┬╖  21 loaded, 5 missing
+```
+principal        User          Company Name                 # of Calls
+---------------  ------------  ---------------------------  ----------
+atw              Ericka        Hartwell Corporation         4
+atw              Ericka        Solar Turbines Incorporated  6
+general-foundry  Ericka        Masimo                       3
+lnp              Ericka        Frontgrade Technologies      4
+tmx              Ericka        Helion Energy Inc            3
+vrc              Ericka        First Brands Group - EMEA    6
+-                -             -                            -
+                 TOTAL Ericka                               26
+```
+ΓÜá∩╕Å NOT LOADED (5) ΓÇö done calls that never reached HotHawk:
+```
+principal  User    Company                    Person                                                    why
+---------  ------  -------------------------  --------------------------------------------------------  ---------------------------------------------
+lnp        Ericka  Frontgrade Technologies    Christopher Jablonski                                     no-email
+vrc        Ericka  First Brands Group - EMEA  Salvador Batiz <salvador.ortega@firstbrandsgroup.com>     not-enrolled (on list only / draft campaign?)
+vrc        Ericka  First Brands Group - EMEA  Stephanie Cant├║ <stephanie.cantu@firstbrandsgroup.com>    not-enrolled (on list only / draft campaign?)
+vrc        Ericka  First Brands Group - EMEA  Christian Schaefer <chris.schaefer@firstbrandsgroup.com>  not-enrolled (on list only / draft campaign?)
+vrc        Ericka  First Brands Group - EMEA  Sharon Mandujano <sharon.mandujano@firstbrandsgroup.com>  not-enrolled (on list only / draft campaign?)
+```
+Fix: activate/enroll the campaign in HotHawk, or re-run the reconcile (`reconcile_done_calls.py --since <date> --apply`) for these people.
+
+discord: posted
+
+RESULT: ok - {"mode": "day", "window": ["2026-11-06", "2026-11-06"], "total_calls": 26, "people": 26, "loaded": 21, "missing": 5, "systemic": false}
+=== 2026-11-09T10:29:31.6981509-08:00 call-load-audit DAY END (exit 0) ===

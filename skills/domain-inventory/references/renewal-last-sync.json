@@ -1,13 +1,8 @@
 {
- "synced_at": "2026-10-01T11:10:29",
+ "synced_at": "2026-11-09T16:29:11",
  "porkbun_count": 84,
- "changed": 18,
- "appended": [
-  "gomaragtm.com",
-  "mara-gtm.com",
-  "maragtm.com",
-  "maramfg.com"
- ],
+ "changed": 6,
+ "appended": [],
  "conflicts": [],
  "no_principal": [
   "gomaragtm.com",

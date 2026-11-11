@@ -1,0 +1,170 @@
+{
+  "date": "2026-11-05",
+  "date_end": "2026-11-10",
+  "done_calls": 92,
+  "to_subscribe": [
+    {
+      "person_id": 2204,
+      "principal": "general-foundry",
+      "first_name": "Josy",
+      "last_name": "Garcia",
+      "email": "josy.garcia@masimo.com",
+      "company_name": "Masimo",
+      "phone": "(949) 456-3031",
+      "title": "Senior Procurement Specialist",
+      "workspace_id": "9e14ce45-dca8-4c46-b30a-c17652222d2d",
+      "sequence_id": "82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26",
+      "done_activity_id": 94225
+    },
+    {
+      "person_id": 13054,
+      "principal": "general-foundry",
+      "first_name": "Timothy",
+      "last_name": "Sowers",
+      "email": "timothy.sowers@masimo.com",
+      "company_name": "Masimo",
+      "phone": "(949) 330-3519",
+      "title": "Research & Development Senior Engineer",
+      "workspace_id": "9e14ce45-dca8-4c46-b30a-c17652222d2d",
+      "sequence_id": "82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26",
+      "done_activity_id": 94228
+    },
+    {
+      "person_id": 27046,
+      "principal": "general-foundry",
+      "first_name": "Benning",
+      "last_name": "Sun",
+      "email": "ben.sun@masimo.com",
+      "company_name": "Masimo",
+      "phone": "+86 158 8935 7849",
+      "title": "Supervisor, Product Sourcing",
+      "workspace_id": "9e14ce45-dca8-4c46-b30a-c17652222d2d",
+      "sequence_id": "82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26",
+      "done_activity_id": 94231
+    },
+    {
+      "person_id": 28677,
+      "principal": "general-foundry",
+      "first_name": "Sasha",
+      "last_name": "Gonzalez",
+      "email": "sgonzalez@masimo.com",
+      "company_name": "Masimo",
+      "phone": "94929771479499102703",
+      "title": "Research & Development Purchasing Specialist",
+      "workspace_id": "9e14ce45-dca8-4c46-b30a-c17652222d2d",
+      "sequence_id": "82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26",
+      "done_activity_id": 94234
+    },
+    {
+      "person_id": 31081,
+      "principal": "general-foundry",
+      "first_name": "Luis",
+      "last_name": "Vega",
+      "email": "lvega@masimo.com",
+      "company_name": "Masimo",
+      "phone": "+526863063548",
+      "title": "Commodity Buyer",
+      "workspace_id": "9e14ce45-dca8-4c46-b30a-c17652222d2d",
+      "sequence_id": "82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26",
+      "done_activity_id": 94237
+    },
+    {
+      "person_id": 64157,
+      "principal": "general-foundry",
+      "first_name": "Debra",
+      "last_name": "Barshofsky",
+      "email": "dbarshofsky@masimo.com",
+      "company_name": "Masimo",
+      "phone": "+19727570166",
+      "title": "Senior Buyer",
+      "workspace_id": "9e14ce45-dca8-4c46-b30a-c17652222d2d",
+      "sequence_id": "82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26",
+      "done_activity_id": 94240
+    },
+    {
+      "person_id": 80686,
+      "principal": "general-foundry",
+      "first_name": "Noah",
+      "last_name": "Smith",
+      "email": "noah.smith@soundunited.com",
+      "company_name": "Masimo",
+      "phone": "(760) 509-3656",
+      "title": "Senior Supply Chain Analyst",
+      "workspace_id": "9e14ce45-dca8-4c46-b30a-c17652222d2d",
+      "sequence_id": "82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26",
+      "done_activity_id": 94242
+    },
+    {
+      "person_id": 80727,
+      "principal": "general-foundry",
+      "first_name": "Jacklyn",
+      "last_name": "Karell",
+      "email": "jacklyn.karell@masimo.com",
+      "company_name": "Masimo",
+      "phone": "(616) 795-2193",
+      "title": "Oracle Manufacturing & Supply Chain Business Systems Analyst",
+      "workspace_id": "9e14ce45-dca8-4c46-b30a-c17652222d2d",
+      "sequence_id": "82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26",
+      "done_activity_id": 94245
+    },
+    {
+      "person_id": 81492,
+      "principal": "general-foundry",
+      "first_name": "Jun Wei",
+      "last_name": "Lau",
+      "email": "jun.wei@masimo.com",
+      "company_name": "Masimo",
+      "phone": "(949) 297-7000",
+      "title": " Senior Commodity Specialist",
+      "workspace_id": "9e14ce45-dca8-4c46-b30a-c17652222d2d",
+      "sequence_id": "82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26",
+      "done_activity_id": 94248
+    },
+    {
+      "person_id": 120614,
+      "principal": "vrc",
+      "first_name": "Mar\u00eda",
+      "last_name": "N\u00fa\u00f1ez",
+      "email": "maria.nunez@firstbrandsgroup.com",
+      "company_name": "First Brands Group - EMEA",
+      "phone": "+52 55 8920 2979",
+      "title": "Planner and Buyer",
+      "workspace_id": "10e0bbb6-91e1-46dc-9826-67140c8204ce",
+      "sequence_id": "eeadc336-f1a4-4676-a8db-86d0201457a3",
+      "done_activity_id": 98715
+    },
+    {
+      "person_id": 102712,
+      "principal": "lnp",
+      "first_name": "Erin",
+      "last_name": "Melius",
+      "email": "Erin.Melius@frontgrade.com",
+      "company_name": "Frontgrade Technologies",
+      "phone": "(720) 292-0134",
+      "title": "Director of Procurement",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 98727
+    },
+    {
+      "person_id": 102714,
+      "principal": "lnp",
+      "first_name": "Roman",
+      "last_name": "Mrozek",
+      "email": "Roman.Mrozek@frontgrade.com",
+      "company_name": "Frontgrade Technologies",
+      "phone": "(847) 340-3350",
+      "title": "Director Supply Chain",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 98730
+    }
+  ],
+  "skipped": [
+    {
+      "person_id": 102720,
+      "name": "Christopher Jablonski",
+      "reason": "no-email"
+    }
+  ]
+}

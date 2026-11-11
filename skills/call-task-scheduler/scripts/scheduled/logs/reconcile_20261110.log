@@ -1,0 +1,46 @@
+﻿=== 2026-11-10T09:57:48.7860752-08:00 call-task-reconcile START ===
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\reconcile_done_calls.py --since 2026-11-05
+  to-subscribe: Josy Garcia <josy.garcia@masimo.com> (Masimo) -> seq 82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26 [general-foundry]
+  to-subscribe: Timothy Sowers <timothy.sowers@masimo.com> (Masimo) -> seq 82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26 [general-foundry]
+  to-subscribe: Benning Sun <ben.sun@masimo.com> (Masimo) -> seq 82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26 [general-foundry]
+  to-subscribe: Sasha Gonzalez <sgonzalez@masimo.com> (Masimo) -> seq 82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26 [general-foundry]
+  to-subscribe: Luis Vega <lvega@masimo.com> (Masimo) -> seq 82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26 [general-foundry]
+  to-subscribe: Debra Barshofsky <dbarshofsky@masimo.com> (Masimo) -> seq 82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26 [general-foundry]
+  to-subscribe: Noah Smith <noah.smith@soundunited.com> (Masimo) -> seq 82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26 [general-foundry]
+  to-subscribe: Jacklyn Karell <jacklyn.karell@masimo.com> (Masimo) -> seq 82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26 [general-foundry]
+  to-subscribe: Jun Wei Lau <jun.wei@masimo.com> (Masimo) -> seq 82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26 [general-foundry]
+  to-subscribe: Mar├¡a N├║├▒ez <maria.nunez@firstbrandsgroup.com> (First Brands Group - EMEA) -> seq eeadc336-f1a4-4676-a8db-86d0201457a3 [vrc]
+  to-subscribe: Erin Melius <Erin.Melius@frontgrade.com> (Frontgrade Technologies) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Roman Mrozek <Roman.Mrozek@frontgrade.com> (Frontgrade Technologies) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  skipped: {'person_id': 102720, 'name': 'Christopher Jablonski', 'reason': 'no-email'}
+RESULT: ok - 92 done calls on 2026-11-05..2026-11-10, 12 to-subscribe, 1 skipped -> _reconcile_20261105-20261110.json
+
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\hothawk_subscribe.py --artifact _reconcile_20261105-20261110.json --apply
+  found lead c25c0307-14b3-4aa4-aa61-c6b431f473c9: Josy Garcia <josy.garcia@masimo.com> (Masimo)
+  found lead 8bf784ab-a57b-4fdc-8c60-8387a9aa7833: Timothy Sowers <timothy.sowers@masimo.com> (Masimo)
+  found lead 676ff4bf-e44c-4ba8-ad7a-3824c6e1fc6c: Benning Sun <ben.sun@masimo.com> (Masimo)
+  found lead 1ecdabb5-7851-425c-89ef-9fcdc80ac19b: Sasha Gonzalez <sgonzalez@masimo.com> (Masimo)
+  found lead 69c3b96c-e298-45db-8338-655ebaf60550: Luis Vega <lvega@masimo.com> (Masimo)
+  found lead 9f61e29c-ec22-4c68-84ab-591d611702c6: Debra Barshofsky <dbarshofsky@masimo.com> (Masimo)
+  found lead 0e43c9a5-c232-4332-aa0f-f310d0036e89: Noah Smith <noah.smith@soundunited.com> (Masimo)
+  found lead 4184c431-4dac-457a-8cc0-3ff062f2014b: Jacklyn Karell <jacklyn.karell@masimo.com> (Masimo)
+  found lead 3bb820fb-0050-4f9a-af52-36e7c999aaf1: Jun Wei Lau <jun.wei@masimo.com> (Masimo)
+  bulk-added 9 leads to list 'voicemail-called-general-foundry' (44b0b0e1-9990-447f-a19e-4d497e78f2f5)
+  appended list to campaign 82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26
+  ERROR group [general-foundry]: POST /campaigns/82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26/leads -> HTTP 422: {"code":"NO_ELIGIBLE_LEADS","message":"All selected leads are already enrolled in other campaigns. Set `allowLeadsInMultiple = true` to enrol overlapping leads anyway.","skippedLeadCount":9,"skippedLeads":[{"leadId":"0e43c9a5-c232-4332-aa0f-f310d0036e89","conflictingCampaignId":"2d825f12-08c9-4e26-afe1-f622bcbbb113","conflictingCampaignName":"General Foundry"},{"leadId":"1ecdabb5-7851-425c-89ef-9fcdc80ac19b","conflictingCampaignId":"2d825f12-08c9-4e26-afe1-f622bcbbb113","conflictingCampaignName":"General Foundry"},{"leadId":"3bb820fb-0050-4f9a-af52-36e7c999aaf1","conflictingCampaignId":"2d825f12-08c9-4e26-afe1-f622bcbbb113","conflictingCampaignName":"General Foundry"},{"leadId":"4184c431-4dac-457a-8cc0-3ff062f2014b","conflictingCampaignId":"2d825f12-08c9-4e26-afe1-f622bcbbb113","conflictingCampaignName":"General Foundry"},{"leadId":"676ff4bf-e44c-4ba8-ad7a-3824c6e1fc6c","conflictingCampaignId":"2d825f12-08c9-4e26-afe1-f622bcbbb113","conflictingCampaignName":"General Foundry"},{"leadId":"69c3b96c-e298-45db-8338-655ebaf60550","conflictingCampaignId":"2d825f12-08c9-4e26-afe1-f622bcbbb113","conflictingCampaignName":"General Foundry"},{"leadId":"8bf784ab-a57b-4fdc-8c60-8387a9aa7833","conflictingCampaignId":"2d825f12-08c9-4e26-afe1-f622bcbbb113","conflictingCampaignName":"General Foundry"},{"leadId":"9f61e29c-ec22-4c68-84ab-591d611702c6","conflictingCampaignId":"2d825f12-08c9-4e26-afe1-f622bcbbb113","conflictingCampaignName":"General Foundry"},{"leadId":"c25c0307-14b3-4aa4-aa61-c6b431f473c9","conflictingCampaignId":"2d825f12-08c9-4e26-afe1-f622bcbbb113","conflictingCampaignName":"General Foundry"}],"status":422} ΓÇö persons NOT marked
+  created lead 2abc4d73-71ee-4c8a-876d-175c7df2bfe3: Mar├¡a N├║├▒ez <maria.nunez@firstbrandsgroup.com> (First Brands Group - EMEA)
+  bulk-added 1 leads to list 'voicemail-called-vrc' (26427e3f-e913-4073-a997-6fc267c699de)
+  appended list to campaign eeadc336-f1a4-4676-a8db-86d0201457a3
+  enrolled 1 leads into campaign eeadc336-f1a4-4676-a8db-86d0201457a3
+  tagged 1 leads 'voicemail'
+  found lead a679440a-d8c8-44f4-b23f-8a74326fbeb2: Erin Melius <Erin.Melius@frontgrade.com> (Frontgrade Technologies)
+  found lead de66d724-c0ae-454b-b279-9e5592c81504: Roman Mrozek <Roman.Mrozek@frontgrade.com> (Frontgrade Technologies)
+  bulk-added 2 leads to list 'voicemail-called-lnp' (64b8b24a-ec17-4afe-aecf-f4fd6bf774dd)
+  appended list to campaign 532ff222-9db3-4344-b292-09eaa35eb62f
+  ERROR group [lnp]: POST /campaigns/532ff222-9db3-4344-b292-09eaa35eb62f/leads -> HTTP 422: {"code":"NO_ELIGIBLE_LEADS","message":"All selected leads are already enrolled in other campaigns. Set `allowLeadsInMultiple = true` to enrol overlapping leads anyway.","skippedLeadCount":2,"skippedLeads":[{"leadId":"a679440a-d8c8-44f4-b23f-8a74326fbeb2","conflictingCampaignId":"a9c888af-3232-4aa8-910f-fb396365c75b","conflictingCampaignName":"LNP"},{"leadId":"de66d724-c0ae-454b-b279-9e5592c81504","conflictingCampaignId":"a9c888af-3232-4aa8-910f-fb396365c75b","conflictingCampaignName":"LNP"}],"status":422} ΓÇö persons NOT marked
+RESULT: ok - marked 1 subscribed, 0 sibling activities auto-closed
+RESULT: partial - 1 leads pushed to list/campaign/tag; FAILED groups: general-foundry, lnp
+
+RESULT: error - HotHawk push partial (12 planned) ΓÇö see the failed groups above; those people stay unmarked and retry next run
+=== 2026-11-10T10:34:33.8886914-08:00 call-task-reconcile END (exit 1) ===
+posted run-failure alert to ClickUp task 86ba9zvy5
