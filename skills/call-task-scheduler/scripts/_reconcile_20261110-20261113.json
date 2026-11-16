@@ -1,0 +1,86 @@
+{
+  "date": "2026-11-10",
+  "date_end": "2026-11-13",
+  "done_calls": 86,
+  "to_subscribe": [
+    {
+      "person_id": 14598,
+      "principal": "lnp",
+      "first_name": "Suzanne",
+      "last_name": "Seibert",
+      "email": "suzanne.seibert@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "(310) 363-6165",
+      "title": "Director, Purchasing",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102616
+    },
+    {
+      "person_id": 18351,
+      "principal": "lnp",
+      "first_name": "Wai",
+      "last_name": "Kong",
+      "email": "wai.kong@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "3038753498",
+      "title": "Senior Supplier Development Engineer",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102619
+    },
+    {
+      "person_id": 18363,
+      "principal": "lnp",
+      "first_name": "Emil",
+      "last_name": "Song",
+      "email": "emil.song@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "3103394097",
+      "title": "Senior Supplier Development Engineer",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102622
+    },
+    {
+      "person_id": 73717,
+      "principal": "lnp",
+      "first_name": "T.C.",
+      "last_name": "Chang",
+      "email": "tc.chang@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "(310) 363-6220",
+      "title": "Manager, Strategic Souricng, Starlink Product Supply Chain",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102697
+    },
+    {
+      "person_id": 63264,
+      "principal": "lnp",
+      "first_name": "David",
+      "last_name": "Bryson",
+      "email": "david.bryson@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "(310) 970-3585",
+      "title": "Manager, Supply Chain Planning, Avionics Supply Chain",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102700
+    },
+    {
+      "person_id": 63280,
+      "principal": "lnp",
+      "first_name": "Michael",
+      "last_name": "Rittberg",
+      "email": "michael.rittberg@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "(310) 682-7222",
+      "title": "Supply Chain Planning Manager",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102703
+    }
+  ],
+  "skipped": []
+}
