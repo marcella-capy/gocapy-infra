@@ -308,7 +308,10 @@ class Budget:
     def ok(self) -> "tuple[bool, str]":
         fresh = self.n % self.every == 0
         self.n += 1
-        return self.pd_budget.may_spend(self.per_merge, fresh=fresh)
+        # The nightly dedup job sets DEDUP_TOKEN_FLOOR=0.20 so other lanes keep more headroom.
+        import os  # noqa: PLC0415
+        floor = float(os.environ.get("DEDUP_TOKEN_FLOOR") or self.pd_budget.DEFAULT_FLOOR)
+        return self.pd_budget.may_spend(self.per_merge, floor=floor, fresh=fresh)
 
 
 def load_merged_ledger(path: Path) -> set:

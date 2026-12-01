@@ -1,0 +1,38 @@
+﻿=== 2026-11-18T16:01:26.1473285-08:00 call-task-reconcile START ===
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\reconcile_done_calls.py --since 2026-11-13
+  to-subscribe: Nika Hemati <nika.hemati@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Peter Thomas <peter.thomas@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Jay Lee <jay.lee2@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Chris Lee <chris.lee@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Daniel Minsk <daniel.minsk@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Galen Chin <galen.chin@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Debra Randel <debra.randel@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Lawrence Huang <lawrence.huang@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Jade Chen <jade.chen@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Lorena Rios <lorena.rios@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Antoine Martin <antoine.martin@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Ian Richmond <ian.richmond@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+RESULT: ok - 53 done calls on 2026-11-13..2026-11-18, 12 to-subscribe, 0 skipped -> _reconcile_20261113-20261118.json
+
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\hothawk_subscribe.py --artifact _reconcile_20261113-20261118.json --apply
+  found lead f30727dd-71ca-4d99-8e80-1695061ca035: Nika Hemati <nika.hemati@spacex.com> (SpaceX)
+  found lead 806b1573-a88e-42a2-9e72-5e93abb368e9: Peter Thomas <peter.thomas@spacex.com> (SpaceX)
+  found lead a0c0cd20-b028-443a-9c67-971769970549: Jay Lee <jay.lee2@spacex.com> (SpaceX)
+  found lead 0a0dd5d7-8e9c-45d8-9f8e-61ff044e031c: Chris Lee <chris.lee@spacex.com> (SpaceX)
+  found lead 80c168b8-58c8-40d4-b7f0-84b07f6c36a0: Daniel Minsk <daniel.minsk@spacex.com> (SpaceX)
+  found lead 898fee83-e8fe-4e61-bfb5-e7ee9088e564: Galen Chin <galen.chin@spacex.com> (SpaceX)
+  found lead a2093074-8597-40d2-8c0d-aeb6852067d2: Debra Randel <debra.randel@spacex.com> (SpaceX)
+  found lead 037ef1f7-50e8-4c82-8672-8b907b74d51c: Lawrence Huang <lawrence.huang@spacex.com> (SpaceX)
+  found lead fcdef1ee-7afe-4fbe-973a-ecc9cf81a88e: Jade Chen <jade.chen@spacex.com> (SpaceX)
+  found lead 44f24315-d45f-412e-9de0-f2768fd1e69a: Lorena Rios <lorena.rios@spacex.com> (SpaceX)
+  found lead b1e583d9-a97b-415a-bbef-7172c234dead: Antoine Martin <antoine.martin@spacex.com> (SpaceX)
+  found lead 729c4a17-356e-40c5-8724-b2450db5e9d2: Ian Richmond <ian.richmond@spacex.com> (SpaceX)
+  bulk-added 12 leads to list 'voicemail-called-lnp' (64b8b24a-ec17-4afe-aecf-f4fd6bf774dd)
+  appended list to campaign 532ff222-9db3-4344-b292-09eaa35eb62f
+  enrolled 12 leads into campaign 532ff222-9db3-4344-b292-09eaa35eb62f
+  tagged 12 leads 'voicemail'
+RESULT: ok - marked 12 subscribed, 0 sibling activities auto-closed
+RESULT: ok - 12 leads pushed to list/campaign/tag
+
+RESULT: ok - 12 people loaded into HotHawk since 2026-11-13 (_reconcile_20261113-20261118.json)
+=== 2026-11-18T16:02:03.5394074-08:00 call-task-reconcile END (exit 0) ===

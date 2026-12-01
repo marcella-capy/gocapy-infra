@@ -1,0 +1,25 @@
+{
+  "_about": "Company names that count as the SAME employer when comparing a LinkedIn current company with a Pipedrive record (dedup job-change check). Each group is a list of name fragments, matched after lower-casing and removing spaces/punctuation. Add a group whenever a review shows a parent/division pair was missed.",
+  "groups": [
+    ["rtx", "raytheon", "collinsaerospace", "rockwellcollins", "prattwhitney", "prattandwhitney", "utc", "unitedtechnologies"],
+    ["honeywell", "kansascitynationalsecuritycampus", "kcnsc", "honeywellfmt"],
+    ["siemens", "siemenshealthineers", "siemensmedical", "siemensenergy"],
+    ["babcockpower", "thermalengineeringinternational"],
+    ["l3harris", "l3technologies", "l3", "harriscorporation"],
+    ["northropgrumman", "orbitalatk"],
+    ["lockheedmartin", "sikorsky"],
+    ["generaldynamics", "gulfstream", "electricboat", "bathironworks"],
+    ["boeing", "insitu", "auroraflightsciences", "boeingcanada"],
+    ["textron", "textronaviation", "bell", "beechcraft", "cessna"],
+    ["ge", "generalelectric", "geaerospace", "geaviation", "gevernova", "gehealthcare", "dowty"],
+    ["parker", "parkerhannifin", "parkeraerospace"],
+    ["reliancesteel", "reliance", "earlemjorgensen", "bralcometals"],
+    ["safran", "zodiacaerospace"],
+    ["bae", "baesystems"],
+    ["johndeere", "deere"],
+    ["itw", "illinoistoolworks"],
+    ["worldkinect", "worldfuel", "worldfuelservices"],
+    ["baxter", "hillrom", "welchallyn"],
+    ["onsemi", "onsemiconductor"]
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "date": "2026-11-16",
+  "date_end": "2026-11-19",
+  "done_calls": 47,
+  "to_subscribe": [
+    {
+      "person_id": 22562,
+      "principal": "lnp",
+      "first_name": "Helvin",
+      "last_name": "Bacareza",
+      "email": "helvin.bacareza@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "(310) 363-9489",
+      "title": "Commodity Manager - Starship Supply Chain",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102652
+    },
+    {
+      "person_id": 23082,
+      "principal": "lnp",
+      "first_name": "John",
+      "last_name": "Dinkha",
+      "email": "john.dinkha@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "1 (310) 263-3353",
+      "title": "Senior Supply Chain Manager (Machining)",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102655
+    },
+    {
+      "person_id": 23150,
+      "principal": "lnp",
+      "first_name": "Jordan",
+      "last_name": "Mushrush",
+      "email": "jordan.mushrush@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "(310) 682-9371",
+      "title": "Sr. Supply Chain Planner, Valves & Components (Starship)",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102658
+    },
+    {
+      "person_id": 73570,
+      "principal": "lnp",
+      "first_name": "Juan",
+      "last_name": "Vivas",
+      "email": "juan.vivas@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "(323) 627-1013",
+      "title": "Senior Supplier Development Engineer (Starshield Satellites)",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102733
+    },
+    {
+      "person_id": 73598,
+      "principal": "lnp",
+      "first_name": "Evan",
+      "last_name": "Flaharty",
+      "email": "evan.flaharty@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "(310) 363-2466",
+      "title": "Manager, Launch Vehicle Supply Chain",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102736
+    },
+    {
+      "person_id": 73693,
+      "principal": "lnp",
+      "first_name": "Nathan",
+      "last_name": "Tupis",
+      "email": "nathan.tupis@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "(615) 714-4159",
+      "title": "Manager, Starlink Strategic Sourcing",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102739
+    }
+  ],
+  "skipped": []
+}

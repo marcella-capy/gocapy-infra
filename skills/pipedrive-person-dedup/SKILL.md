@@ -77,8 +77,10 @@ Outputs: `gocapy-claude-plugin/go-capy-outreach/shared-references/dedup/persons/
 LinkedIn slugs and the joined-field repair (no Pipedrive calls).
 
 ## Cadence
-Runs inside `PipedriveDedup_Weekly` (Monday report + label import file, daily merge after her
-"merge them" reply); see pipedrive-org-dedup SKILL.md, Cadence.
+Daily and API only, with unsure pairs on the review Google Sheet. Marcella's Decision dropdown
+offers Merge / Do not merge / Delete keep record / Delete merge-in record / Retired / Switched orgs,
+and `dedup_sheet.py` (in pipedrive-org-dedup/scripts) acts on it. See pipedrive-org-dedup SKILL.md,
+"Review sheet" and "Cadence". The label import file and "merge them" flow are retired (2026-11-18).
 
 ## History
 - 2026-09-28: built. First dry run: 96,207 people, ~6,700 high / ~120 medium / ~960 review,

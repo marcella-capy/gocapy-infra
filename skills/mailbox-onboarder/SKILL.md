@@ -9,7 +9,8 @@ description: >
   SiteGround. The mailboxes MUST already be created in SiteGround first (use the
   `siteground` skill). This skill: (0) verifies every password with a single IMAP+SMTP
   login, (1) bulk-adds the passing mailboxes to PlusVibe with the canonical delivery +
-  warmup settings, (2) sets the client signature, (3) assigns the client/principal tag,
+  warmup settings, (2) sets the warmup filter tag + Manufacturing business type + randomized limit
+  (NO PlusVibe signature, Marcella 2026-11-19), (3) assigns the client/principal tag,
   (4) bulk-adds the same mailboxes to HotHawk, (5) ensures the warmup tag in HotHawk,
   (6) enables warmup in PlusVibe. Also ships `warmup_stats.py` for periodic warmup
   health checks. Inbox-placement testing is a SEPARATE skill (`inbox-placement`), run
@@ -44,15 +45,13 @@ host and reports the correction. **Always add to PlusVibe/HotHawk using the host
 - `~/.claude/global.env` has `PLUSVIBE_API_KEY` (+ workspace ids) and `HOTHAWK_API_TOKEN`.
 
 ## Platforms & the invariant
-- **PlusVibe** holds many clients per workspace, so **every account must carry its client
-  (principal) tag** (table below). Two workspaces:
-  - Machining `69fd080546e55fcda1d94da6` — tags: TMX `6a0cd81c4a80688441619120`,
-    Megatech `6a15cb4f32bcd7444d83faad`, LNP `6a0f73e28e92e5feb7784d5a`,
-    Alpha Grainger `6a0729a30793a969091e9dee`.
-  - Forge + Casting `69fa2d9be1623d61f71e9ded` — tags: Patriot `6a0f68de271d1e58d2a41eb5`,
-    Shellcast `6a15cb542aafd9e66d39358f`, General Foundry `6a15cb53a24347ba058c5d6f`,
-    VRC `6a15cb522aafd9e66d39358e`, Harvey Vogel `6a15cb5033ec34ed7b197f48`,
-    Franklin Casting `6a15cb572aafd9e66d393590`, USAI `6a1db20d9e4f8757a179b00a`.
+- **PlusVibe** has ONE workspace for every principal: `69fa2d9be1623d61f71e9ded` (PlusVibe still
+  titles it "Forge + Casting"; the Machining workspace `69fd080546e55fcda1d94da6` is GONE - the API
+  answers "Workspace id does not belong to this user"). Marcella 2026-11-19: all principals go there.
+  Every account carries its client (principal) tag - read the tag ids live with
+  `tags.py list -w 69fa2d9be1623d61f71e9ded` (never from a remembered table). A "forge" in our script
+  aliases is the WORKSPACE nickname, never a tag to put on a mailbox.
+  `warmup_custom_words` is NOT accepted by bulk-add (400 "not allowed") - set it with bulk-update.
 - **HotHawk** uses one workspace per client (no client tag needed). Resolve the workspace id
   **live** via the HotHawk MCP `workspaces_short_list` (e.g. Tech-Max = `56508f2a-ed5f-44b9-a11f-d86b81c8f172`).
 - **Invariant: PlusVibe ⊆ HotHawk** — every mailbox added to PlusVibe must also be in HotHawk.
@@ -74,7 +73,7 @@ Source: client screenshots, 2026-06-04. Applies to every client.
   - Franklin / General Foundry / Harvey Vogel / Shellcast / Patriot = `casting-components`
   - VRC = `plastic-wonders`
   - USAI = `gasket-seals`
-  - Workplace = `modular-workstations`
+  - Workplace = `workbench-components` (live in HotHawk HV OpCos; corrected 2026-11-19)
   - Seconn = `metal-fabrication`
   - ATW = `precision-tubing`
   - Capy = `outsourced-sales`
@@ -100,12 +99,13 @@ Per-client templates live in `gocapy-infra/shared-references/signatures/<slug>.m
   rollout — one number per principal, forwards to the sales reps with the principal shown
   as caller ID). Current map: Patriot `949-593-2145`, VRC `949-409-0482`, Alpha Grainger
   `949-312-6568`, Tech-Max `949-409-0384`, LNP `949-593-2811`, Franklin `949-593-2774`,
-  General Foundry `949-593-2822`, Shellcast `949-593-2786`, Harvey Vogel/Workplace/Seconn
+  General Foundry `949-593-2822`, Shellcast `949-593-2786`, Workplace `949-546-1242`, Harvey Vogel/Seconn
   `949-593-2799`, ATW `949-593-2812`, Megatech `949-209-9625`, Capy `949-209-9625`.
   A NEW principal needs its own Telnyx number bought and wired first — ask Marcella.
   The old shared numbers (`949-524-5765`, `949-436-6696`, `949-820-8005`) are personal
   work lines and must never appear in a signature again.
-PlusVibe stores signatures as HTML — wrap the file's lines as `<div><br>line1<br>line2…</div>`.
+**No signature goes on PlusVibe mailboxes** (Marcella 2026-11-19) - PlusVibe only warms. The approved
+signature lives in the HotHawk campaign steps.
 
 ## The batch workflow
 Run as stages over the whole list (not one mailbox at a time).
@@ -188,12 +188,17 @@ py <plusvibe-api>/scripts/accounts.py bulk-add -w <ws> --json accounts.json
 ```
 (`<plusvibe-api>` = `go-capy-outreach/skills/plusvibe-api/scripts`.)
 
-### Step 2 — Signature + warmup advanced config
-`accounts.py bulk-update -w <ws> --ids <new ids> --signature "<html>" --fields warmup.json`
-where `warmup.json` carries `warmup_max_daily_limit:20, warmup_initial_daily_limit:10,
-warmup_pace_increment:2, bulk_warmup_is_slow_rampup:"yes", warmup_randomize:"yes",
-warmup_randomize_num:20, warmup_business_type:"Manufacturing Companies", warmup_signature:"no"`.
-(Reply rate is already 35 by default; leave it unless wrong.)
+### Step 2 — Warmup filter tag + advanced config (BEFORE warmup is ever turned on)
+PlusVibe's defaults are WRONG for us: a random `warmup_custom_words` (e.g. `rocky-temporal`), a BLANK business
+type, randomize OFF. Fix all three before step 6, or the first warmup emails go out unfiltered.
+`accounts.py bulk-update -w <ws> --ids <new ids> --fields warmup.json` (NO `--signature`) where `warmup.json` =
+`{"warmup_custom_words":"<principal's warmup tag, warmup-tags.md>", "warmup_business_type":"Manufacturing Companies",
+"warmup_randomize":"yes", "warmup_randomize_num":20, "warmup_max_daily_limit":20, "warmup_initial_daily_limit":10,
+"warmup_pace_increment":2, "bulk_warmup_is_slow_rampup":"yes", "warmup_signature":"no"}`.
+Do ONE mailbox first and read it back (`/account/list` payload: `warmup.warmup_custom_words`,
+`warmup.advanced.warmup_business_type`, `warmup_rampup.randomize`), then the rest. Reply rate is already 35 by
+default; do NOT send `warmup_reply_rate: 35` (the API wants a fraction <= 1 and rejects the whole call).
+The SAME word must exist as a warmup tag in the principal's HotHawk workspace (step 5) before step 6.
 
 ### Step 3 — Assign the principal/client tag
 `accounts.py bulk-assign-tags -w <ws> --ids <new ids> --tag-id <client tag> --action ASSIGN`.
@@ -281,5 +286,5 @@ HotHawk side via its MCP server (`mailboxes_connect_imap_create`, `mailboxes_lis
 
 ## Verification
 - `check_login.py` on a known-good vs a wrong password → PASS/exit 0 vs FAIL/exit 1, one attempt each.
-- After a batch: PlusVibe accounts have settings + signature + client tag; HotHawk shows them (CONNECTED
+- After a batch: PlusVibe accounts have settings + warmup filter tag + Manufacturing + randomize + client tag (no signature); HotHawk shows them (CONNECTED
   within ~30 min); warmup tag present; warmup ACTIVE. Confirm PlusVibe ⊆ HotHawk for the client.

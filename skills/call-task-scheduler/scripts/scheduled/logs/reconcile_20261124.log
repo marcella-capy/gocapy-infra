@@ -1,0 +1,44 @@
+﻿=== 2026-11-24T10:27:53.3942169-08:00 call-task-reconcile START ===
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\reconcile_done_calls.py --since 2026-11-19
+=== 2026-11-24T13:02:01.8459695-08:00 call-task-reconcile START ===
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\reconcile_done_calls.py --since 2026-11-19
+  to-subscribe: Yani Beeker <l.yani.beeker@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Lauren Ninehouser <lauren.ninehouser@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Mustafa Saraj <mustafa.saraj@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Nathan Marton <nathan.marton@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Stephen Shin <stephen.shin@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Nicolas Kotchou <nicolas.kotchou@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Ben Zhang <ben.zhang@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Henok Taffere <henok.taffere@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Sam Shields <sams@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Michael LaBarge <michael.labarge@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Caitlin Conway <caitlin.conway@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Eric Goodrich <eric.goodrich@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Brett McIntyre <brett.mcintyre@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Yushi Nakaoka <yushi.nakaoka@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+RESULT: ok - 89 done calls on 2026-11-19..2026-11-24, 14 to-subscribe, 0 skipped -> _reconcile_20261119-20261124.json
+
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\hothawk_subscribe.py --artifact _reconcile_20261119-20261124.json --apply
+  found lead b35185cd-35c6-402a-b5c2-18ef7ee4e1bd: Yani Beeker <l.yani.beeker@spacex.com> (SpaceX)
+  found lead 09f8123c-1448-4ea2-808f-41f849cd3710: Lauren Ninehouser <lauren.ninehouser@spacex.com> (SpaceX)
+  found lead 0a65e76d-52a3-4c8c-8abb-be1ea3391708: Mustafa Saraj <mustafa.saraj@spacex.com> (SpaceX)
+  found lead 27d51454-d3ab-4a5d-9c0d-b0bcf95d2a40: Nathan Marton <nathan.marton@spacex.com> (SpaceX)
+  found lead 75b389bb-02b2-4d58-b9b8-6f5572c7e26a: Stephen Shin <stephen.shin@spacex.com> (SpaceX)
+  found lead cbe6a879-c498-44bb-92d6-fbd61d714671: Nicolas Kotchou <nicolas.kotchou@spacex.com> (SpaceX)
+  found lead 676836c9-38d1-4fa8-aadc-f5a585e34088: Ben Zhang <ben.zhang@spacex.com> (SpaceX)
+  found lead 028db666-0d64-4c18-a617-9010250d3e98: Henok Taffere <henok.taffere@spacex.com> (SpaceX)
+  found lead 6c995baf-fbce-4bfe-b6fb-59265e9b5aa3: Sam Shields <sams@spacex.com> (SpaceX)
+  found lead 5d3a1a2f-8fd8-4be6-a18f-d910c04b5a99: Michael LaBarge <michael.labarge@spacex.com> (SpaceX)
+  found lead a19ce990-34ae-4c2f-986d-ead54b9c0cc5: Caitlin Conway <caitlin.conway@spacex.com> (SpaceX)
+  found lead 6a1d8369-fb92-48ec-bb6c-c880b586c378: Eric Goodrich <eric.goodrich@spacex.com> (SpaceX)
+  found lead 09772c82-8fb3-4eab-8c2b-de9335499cd1: Brett McIntyre <brett.mcintyre@spacex.com> (SpaceX)
+  found lead 0802b9a4-3343-4832-ae01-a2abf6cdd2cd: Yushi Nakaoka <yushi.nakaoka@spacex.com> (SpaceX)
+  bulk-added 14 leads to list 'voicemail-called-lnp' (64b8b24a-ec17-4afe-aecf-f4fd6bf774dd)
+  appended list to campaign 532ff222-9db3-4344-b292-09eaa35eb62f
+  enrolled 14 leads into campaign 532ff222-9db3-4344-b292-09eaa35eb62f
+  tagged 14 leads 'voicemail'
+RESULT: ok - marked 14 subscribed, 0 sibling activities auto-closed
+RESULT: ok - 14 leads pushed to list/campaign/tag
+
+RESULT: ok - 14 people loaded into HotHawk since 2026-11-19 (_reconcile_20261119-20261124.json)
+=== 2026-11-24T13:03:02.1487764-08:00 call-task-reconcile END (exit 0) ===

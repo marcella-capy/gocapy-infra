@@ -79,6 +79,7 @@ const LINES: Record<string, Line> = {
   "+19495932786": { name: "Shellcast", persona: "Luiza" },
   "+19495932799": { name: "Harvey Vogel", persona: "Julia" },
   "+19495932812": { name: "A.T. Wall", persona: "Karine" },
+  "+19495461242": { name: "Workplace", persona: "Sabrina" }, // bought 2026-11-19
 };
 
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";

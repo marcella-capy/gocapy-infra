@@ -34,7 +34,8 @@ config/signature, skip questions already answered by existing setup).
 3. **BDR name** — for new clients (drives mailbox prefixes); existing clients
    use the Client → BDR table in the `siteground` skill
 4. **Client slug** — used for signature file and tags
-5. **PlusVibe workspace** — always ask: **Forge OR Machining**
+5. **PlusVibe workspace** — there is only ONE now (`69fa2d9be1623d61f71e9ded`, still titled "Forge +
+   Casting" in PlusVibe); EVERY principal goes there (Marcella 2026-11-19). Do not ask.
 6. **HotHawk workspace** — **every client gets its OWN workspace.** New client →
    create one via `POST /v1/workspaces` `{name, currencyCode:"USD"}`, then
    `PATCH /v1/workspaces/{id}` with `isAiCategorisationEnabled:false`. Existing
@@ -95,10 +96,14 @@ browser-console JS is kept.)
    `--delay 6 --max-consecutive-timeouts 3`. Never add an unverified mailbox;
    never retry a failed login in a loop (SiteGround IP-block risk).
 2. Dedup against the target workspace, then bulk-add all verified mailboxes to
-   the PlusVibe workspace chosen in Step 0 (Forge or Machining).
-3. Turn **warmup ON** with standard warmup config.
-4. Add the warmup tag — **the SAME warmup tag for every email**.
-5. **Signature:** draft from the signature master doc
+   the single PlusVibe workspace (`69fa2d9be1623d61f71e9ded`).
+3. Tag every mailbox with the principal's PlusVibe tag (create the tag first if missing; one mailbox first).
+4. Set the **warmup filter tag** (`warmup_custom_words`, the SAME word for every email, from
+   `shared-references/warmup-tags.md`), business type **Manufacturing Companies** and the **randomized**
+   warmup limit on every mailbox - PlusVibe's defaults are a random word, blank type, randomize off.
+   Make sure the same word is a warmup tag in the principal's HotHawk workspace. All of this BEFORE warmup.
+   Turn **warmup ON** last.
+5. **Signature (HotHawk campaign steps only - NOT on PlusVibe mailboxes, Marcella 2026-11-19):** draft from the signature master doc
    (https://docs.google.com/document/d/1Gf4wLo9-PmDZtmAr4QSs07cW5Qr-Fkt1yqbkAcCSjj8).
    The first line is the **BDR's literal full name** (e.g. `Olivia Garcia`) —
    NOT the `{{sender_first_name}} {{sender_last_name}}` merge tags. Include
@@ -108,15 +113,15 @@ browser-console JS is kept.)
    Never use the old shared numbers 949-524-5765 / 949-436-6696 / 949-820-8005 —
    those are personal work lines.
    **Marcella must approve the signature before it is applied.**
-   Once approved, apply it to all mailboxes and save it to
+   Once approved, put it on the HotHawk campaign steps and save it to
    `gocapy-infra/shared-references/signatures/<client-slug>.md`.
 
-   Example (Workplace Modular Systems, BDR Olivia Garcia):
+   Example (Workplace Modular Systems, BDR Sabrina Manis, approved 2026-11-19):
    ```
-   Olivia Garcia
+   Sabrina Manis
    Workplace Modular Systems
    Custom Modular Workstations & Workbenches
-   Tel: 949-209-9625 | Independent Sales Representative
+   Tel: 949-546-1242 | Independent Sales Representative
    Made in the USA | 4–6 Week Lead Times
    ```
 
@@ -253,9 +258,10 @@ Marcella runs all snippets before moving to Step 3.
 
 ### Batch Step 3 — PlusVibe warmup
 
-Per principal (workspace stays principal-specific, never shared): run
-`check_login.py`, then bulk-add verified mailboxes to that principal's own
-PlusVibe workspace with warmup ON and the shared warmup tag. For signatures,
+Per principal (all into the ONE PlusVibe workspace, each with its own principal tag): run
+`check_login.py`, then bulk-add verified mailboxes to the
+PlusVibe workspace (the single one) with the shared warmup filter tag, Manufacturing type and randomized
+limit set BEFORE warmup is turned ON. No PlusVibe signature. For the HotHawk campaign signatures,
 reuse the existing file at `shared-references/signatures/<client-slug>.md`
 for any principal that already has one; only draft + present for approval the
 signatures of principals that don't — as **one combined review**, not N

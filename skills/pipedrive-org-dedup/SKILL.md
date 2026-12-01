@@ -97,19 +97,104 @@ pre-merge value. **Name and phone are never written** (golden rule 10). Merged l
 `merged_ledger.jsonl` and are skipped on re-runs. Ends with a `RESULT:` line; exit 3 if any merge
 failed. Cost is roughly 15-25 Pipedrive tokens per merge.
 
+## Review sheet - Marcella's decisions (2026-11-19)
+API ONLY (Marcella 2026-11-18): a CSV import cannot merge, so there is no label import file and
+nobody deletes or merges by hand. Unsure pairs (companies AND people) go to a Google Sheet and
+Marcella picks a Decision per row.
+- Sheet id: `shared-references/dedup/state.json` (`review_sheet_id`), tab `To review`. Shared as
+  Editor with the `GOOGLE_SHEETS_SA_KEY` service account (capy-sheets-write@...).
+- Tabs (Marcella named the first three): `To review`, `Scheduled Update`, `Pattern`, `Bad data`.
+- Kodie's recommendation (2026-11-20) is a dropdown with the same choices as Decision (`ds.REC_OPTS`);
+  the reasoning goes into "Why I'm not sure" as "Kodie: ...". Decision "Kodie's recommendation" = do
+  that pick (`ds.rec_pick`); a blank pick (unreadable profile, swap case, divisions U5, big groups U6)
+  gives "Not done" so she chooses herself.
+- To review columns: A Decision (dropdown) | B Type (Company/Person) | C Kodie's recommendation |
+  D Why I'm not sure | E Keep | F Keep record (HYPERLINK to Pipedrive, id parsed from it) |
+  G Merge in | H Merge-in record | I What differs | J Status (written by Kodie) | K Pattern |
+  L LinkedIn says.
+- Scheduled Update columns: A Do not merge (checkbox) | B Pattern | C Type | D Keep | E Keep record |
+  F Merge in | G Merge-in record | H Added on | I Merges on (+1 day since 2026-11-25; was +7) | J Status | K Action
+  (Merge / Switched orgs / Left both companies) | L LinkedIn says. The Action runs on the due date
+  through the same code as the To review Decision of that name.
+- `python scripts/dedup_sheet.py [--dry-run]` acts on every row with a Decision and an empty
+  Status, then writes Status ("Merged <date>", "Not done: <why>", ...). A "Not done" row is skipped
+  next time; clear its Status to retry.
+
+| Decision | What Kodie does |
+|---|---|
+| Merge | API merge of Merge-in into Keep (`execute_merges`: audit, joined-field repair, ledger). Every field where the two disagreed is saved in FULL in a note on the kept record ("Merged from duplicate ..."), so nothing is lost. |
+| Do not merge | Nothing changes; the pair goes to `dedup/do_not_merge.json` (never proposed again). |
+| Delete keep record / Delete merge-in record | Copies the deleted record's details AND the text of its notes into a note on the record that stays, then deletes it (Pipedrive can restore it for 30 days). A company that still has people or deals is never deleted: "Not done - choose Merge". |
+| Retired (people) | Person ICP = No on BOTH records + a note on each. No merge. |
+| LinkedIn Lookup (people) | See "LinkedIn Lookup" below: reads the profile, writes what it found, clears the Decision for her next pick. |
+| Switched orgs (people) | Person ICP = No on the Merge-in record (the OLD company) + a note on it and on the Keep record (new company). No merge. Job-change rows always put the old-company record in Merge in. |
+
+Deletes are Marcella's explicit choice per row (2026-11-19); nothing else in this skill deletes.
+Names, phones and emails are never written. Every action is logged with both records' full
+before-values in `dedup/sheet/<date>/sheet_actions_<date>.jsonl`.
+First live run 2026-11-19 (5 rows): Beechcraft 69840->31701 and Damar 69439->13171 merged,
+Joe Davis 4792/86322 retired, Janet Webber 8841 deleted (details note on 117448), Stephanie
+Sabourin 88103->90645 merged. All checked in Pipedrive: people/notes/activity counts added up.
+
+## Kodie's pick goes straight to Scheduled (Marcella 2026-11-25)
+An unsure pair (U1-U4) that has a Kodie pick (Merge / Do not merge / Retired / Switched orgs /
+ICP = No for Both) goes to **Scheduled Update** with that pick as the Action, merging the next night
+unless "Do not action" is ticked. Only pairs with no pick (U5 divisions, U6 big groups, unreadable
+LinkedIn) stay on **To review**. The 2,035 open To review rows with a pick were moved on 2026-11-25.
+
+## Which record is kept (Marcella 2026-11-25)
+On every person Merge (Scheduled Update or To review), if the merge-in record's Email Validation is
+valid/ok and the keep record's is not, the two swap: the record with the valid email is the one kept.
+
+## Patterns (tab "Pattern"; `scripts/dedup_patterns.py`, Marcella 2026-11-19)
+Every pair from the dry runs is sorted into one simple pattern:
+- SURE -> tab **Scheduled Update** (merges the night after "Added on" unless "Do not merge" is
+  ticked): S1 same full name + same email; S2 same full name + same LinkedIn + same company;
+  S3 same full name + same company; S4 company with the same name + same website/LinkedIn.
+- JOB CHANGE U1 (same LinkedIn, different company): Kodie reads the LinkedIn profile first
+  (`lookup_many`, known URLs only) and puts the pair on Scheduled Update with an Action. If LinkedIn
+  shows the newer record's company, the Action is Switched orgs: the OLDER record gets Person ICP
+  Yes -> No plus a note, nothing is merged (Marcella 2026-11-19). Both companies (same name, same parent group in
+  `references/company-parent-groups.json`, Labs/Laboratories) or a record with NO company -> Merge.
+  Neither -> To review (Left both companies / Retired are never automatic, Marcella 2026-11-19).
+  Re-sort after a matcher change: `scripts/resort_jobchanges.py` (uses saved LinkedIn answers, no cost).
+  Columns on both tabs are found by HEADER NAME (Marcella reorders them); tab "How actions work"
+  documents every action. An unreadable profile or no current job goes to To
+  review. At most `--max-lookups` (default 200) a night. The rest wait.
+- UNSURE -> tab **To review**: U2 nickname/initial/typo; U3 only phone or email domain; U4 a REAL disagreement;
+  U5 company names differ (division?); U6 big group or linked only through a third record.
+- NEVER -> X1 bad data (different people sharing one email/LinkedIn), tab **Bad data**, no merge.
+  X2 protected companies and same-name-only companies are never listed.
+A REAL disagreement (turns a sure pattern into U4) is only on fields that change who we email:
+people = Person ICP, email, phone, LinkedIn; companies = website, Company ICP, industry. Any other
+difference (title, research, address, validation status) is saved in full in the merge note.
+On 2026-11-19 that rule sorted the pairs as about 2,000 sure, 3,100 unsure and 1,300 bad data.
+The stricter "any field differs" rule had put about 2,900 pairs in U4.
+`dedup_patterns.py --report` prints counts. `--examples N` adds N To-review rows per pattern.
+`--fill` is nightly. A pair already on a tab, merged, or in `do_not_merge.json` is never re-added.
+
+## LinkedIn Lookup (Decision option)
+Reads the person's profile from the LinkedIn URL already on a record, via Bright Data
+`brightdata_linkedin.py` (gocapy-enrichment-icp person-research-agent-v3). That is one billed
+record per lookup, about $0.0015. NEVER a name search: discover stays disabled, and a row with no
+URL says "Not done". Bright Data gives the current EMPLOYER only, no titles. Kodie writes
+"LinkedIn says", rewrites the recommendation, and clears the Decision so Marcella picks the action.
+Capped at 200 lookups a night (`--max-lookups`). First test 2026-11-19: Sheri Ghindea showed
+Honeywell, 1 record billed.
+
 ## Cadence
-Weekly flow (Marcella 2026-09-30). `scripts/scheduled/register_scheduler.ps1 [-Enable]` registers
-`PipedriveDedup_Weekly` (DAILY 06:10, `run_weekly.ps1`) and removes the retired `PipedriveDedup_Monthly`:
-- **Mondays:** org + person reports posted to the dedup task (86bc8kj30). Each carries a Pipedrive
-  import file (`*_label_import_<date>.csv`: `<Entity> - ID`, `<Entity> - Labels`) that labels every
-  **high-tier copy** (never the survivor) `Duplicate – delete`, keeping the record's current labels.
-  Posting records the report in `dedup/<orgs|persons>/reports.jsonl`.
-- **Marcella** imports the file, deletes copies by hand, then replies "merge them" on the task.
-- **Daily:** `dedup_approval.py` finds her reply (after the newest report, merge/go ahead/yes and no
-  wait/hold/no), stores it in `dedup/approvals.json`, and runs `--execute --tiers high` on that
-  report's plan every night until done (budget brake + ledger; deleted copies skip as inactive).
-  One note on start, one on finish. Medium/review tiers are never merged by this path.
-- Say "merge them", never "reply to approve": clickup_call.py rejects reply+approve wording.
+`PipedriveDedup_Daily`, registered ENABLED 2026-11-19 at 20:30 Pacific. The time lives in
+ai-sdr-manager `schedule_table.json`. The job is `scripts/scheduled/run_daily.ps1`, registered by
+`register_daily.ps1 -Enable`. Each run:
+1. Dry-runs the company and person dedup (no Pipedrive calls).
+2. Runs `dedup_patterns.py --fill`.
+3. Runs `dedup_sheet.py`: To review decisions first, then due Scheduled rows, companies before
+   people.
+It stops when Pipedrive tokens reach a 20% floor (`DEDUP_TOKEN_FLOOR`), so it only spends what is
+left before the ~21:00 PT reset. `DEDUP_MAX_MERGES` caps one night's merges.
+API only (Marcella 2026-11-18). PipedriveDedup_Weekly and _Monthly were removed.
+The `*_label_import_*.csv` output, `dedup_approval.py`, `run_weekly.ps1`, `run_monthly.ps1` and
+`register_scheduler.ps1` belong to the retired label-import flow; do not use them.
 
 ## History
 - 2026-06-22: first run, domain-only. 1,424 merges, 0 failures.

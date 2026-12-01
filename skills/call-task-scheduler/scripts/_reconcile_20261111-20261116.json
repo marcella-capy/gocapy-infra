@@ -1,0 +1,86 @@
+{
+  "date": "2026-11-11",
+  "date_end": "2026-11-16",
+  "done_calls": 71,
+  "to_subscribe": [
+    {
+      "person_id": 18371,
+      "principal": "lnp",
+      "first_name": "Matt",
+      "last_name": "Sterling",
+      "email": "matthew.sterling@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "4242141682",
+      "title": "Senior Supplier Development Engineer",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102625
+    },
+    {
+      "person_id": 18382,
+      "principal": "lnp",
+      "first_name": "Anna",
+      "last_name": "Raffin",
+      "email": "anna.raffin@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "2192529061",
+      "title": "Supplier Development Engineer",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102628
+    },
+    {
+      "person_id": 18392,
+      "principal": "lnp",
+      "first_name": "Jared",
+      "last_name": "Roy",
+      "email": "jared.roy@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "(425) 602-2291",
+      "title": "Senior Director, Starship Supply Chain",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102631
+    },
+    {
+      "person_id": 64853,
+      "principal": "lnp",
+      "first_name": "Colin",
+      "last_name": "Lykke",
+      "email": "colin.lykke@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "3106823511",
+      "title": "Sr. Supplier Development Engineer",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102706
+    },
+    {
+      "person_id": 64877,
+      "principal": "lnp",
+      "first_name": "Nikhil",
+      "last_name": "Bhole",
+      "email": "nikhil.bhole@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "(347) 653-7955",
+      "title": "Sr. Supplier Development Engineer",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102709
+    },
+    {
+      "person_id": 73731,
+      "principal": "lnp",
+      "first_name": "Jacob",
+      "last_name": "Wasserman",
+      "email": "jacob.wasserman@spacex.com",
+      "company_name": "SpaceX",
+      "phone": "(425) 417-6636",
+      "title": "Lead Supplier Development Engineer",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 102712
+    }
+  ],
+  "skipped": []
+}

@@ -1,0 +1,26 @@
+﻿=== 2026-11-16T13:02:00.9151814-08:00 call-task-reconcile START ===
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\reconcile_done_calls.py --since 2026-11-11
+  to-subscribe: Matt Sterling <matthew.sterling@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Anna Raffin <anna.raffin@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Jared Roy <jared.roy@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Colin Lykke <colin.lykke@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Nikhil Bhole <nikhil.bhole@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Jacob Wasserman <jacob.wasserman@spacex.com> (SpaceX) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+RESULT: ok - 71 done calls on 2026-11-11..2026-11-16, 6 to-subscribe, 0 skipped -> _reconcile_20261111-20261116.json
+
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\hothawk_subscribe.py --artifact _reconcile_20261111-20261116.json --apply
+  found lead c4c5a85a-1330-4f4a-a729-bb990d4e94b0: Matt Sterling <matthew.sterling@spacex.com> (SpaceX)
+  found lead 7c013d2a-04fa-4426-8267-94f41d1046dc: Anna Raffin <anna.raffin@spacex.com> (SpaceX)
+  found lead d902547b-32b0-46fc-892b-a6e7298b739a: Jared Roy <jared.roy@spacex.com> (SpaceX)
+  found lead 7ee1d4ae-c6fe-477a-bc67-03da26822dc8: Colin Lykke <colin.lykke@spacex.com> (SpaceX)
+  found lead 8bd6d727-76d0-4953-b0e5-6926ecb167eb: Nikhil Bhole <nikhil.bhole@spacex.com> (SpaceX)
+  found lead aadd401f-7526-40ec-88db-e49d85a2192c: Jacob Wasserman <jacob.wasserman@spacex.com> (SpaceX)
+  bulk-added 6 leads to list 'voicemail-called-lnp' (64b8b24a-ec17-4afe-aecf-f4fd6bf774dd)
+  appended list to campaign 532ff222-9db3-4344-b292-09eaa35eb62f
+  enrolled 6 leads into campaign 532ff222-9db3-4344-b292-09eaa35eb62f
+  tagged 6 leads 'voicemail'
+RESULT: ok - marked 6 subscribed, 0 sibling activities auto-closed
+RESULT: ok - 6 leads pushed to list/campaign/tag
+
+RESULT: ok - 6 people loaded into HotHawk since 2026-11-11 (_reconcile_20261111-20261116.json)
+=== 2026-11-16T13:02:28.9310404-08:00 call-task-reconcile END (exit 0) ===

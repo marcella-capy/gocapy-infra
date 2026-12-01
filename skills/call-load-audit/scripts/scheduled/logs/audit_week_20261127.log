@@ -1,0 +1,15 @@
+﻿=== 2026-11-27T13:06:01.2000810-08:00 call-load-audit WEEK START ===
+≡ƒô₧ Call ΓåÆ HotHawk Load Audit ΓÇö Weekly ΓÇö 2026-11-23 .. 2026-11-26
+Γ£à all loaded  ┬╖  68 calls / 44 people  ┬╖  44 loaded, 0 missing
+```
+principal  User          Company Name  # of Calls
+---------  ------------  ------------  ----------
+lnp        Ericka        SpaceX        68
+-          -             -             -
+           TOTAL Ericka                68
+```
+
+discord: posted
+
+RESULT: ok - {"mode": "week", "window": ["2026-11-23", "2026-11-26"], "total_calls": 68, "people": 44, "loaded": 44, "missing": 0, "systemic": false}
+=== 2026-11-27T13:07:22.3262831-08:00 call-load-audit WEEK END (exit 0) ===
