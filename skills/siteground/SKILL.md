@@ -60,6 +60,7 @@ email prefixes (see below).
 | Patriot Forge     | Juliana Matos      |
 | L&P Machining     | Sofia Alvarez      |
 | Alpha Grainger    | Diana Brunel       |
+| ATW               | Karine Diaz        |
 | Capy Capital      | Marcella Lobo      |
 | Mara GTM Engineering | Marcella Ericson |
 

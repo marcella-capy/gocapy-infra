@@ -392,7 +392,23 @@ def main() -> int:
     ap.add_argument("--apply", action="store_true", help="write to Pipedrive (default: dry-run)")
     ap.add_argument("--min-callable", type=int, default=MIN_CALLABLE_DEFAULT,
                     help="orgs with fewer ICP-Yes people with phones get pushed to the Clay company table")
+    ap.add_argument("--exclude-person-ids", default="",
+                    help="comma-separated Pipedrive person ids that must NOT get call tasks this run "
+                         "(winloss-reengage: people just added to an email sequence)")
+    ap.add_argument("--only-person-ids", default="",
+                    help="comma-separated Pipedrive person ids: ONLY these people may get call tasks "
+                         "(winloss-reengage: the principal's past-deal contacts, Marcella 2026-12-03)")
+    ap.add_argument("--no-voicemail", action="store_true",
+                    help="winloss-reengage (Marcella 2026-12-02): these people are known contacts already in a "
+                         "re-engage email sequence, so a done call must NOT enrol them in the Post-Voicemail "
+                         "sequence. The subject becomes '<Display> Re-engage: Call n - ...': the display name is "
+                         "not in the registry, so the reconcile and the call-load audit ignore the task.")
+    ap.add_argument("--no-territory", action="store_true",
+                    help="skip the territory gate (winloss-reengage only: companies with a past deal are "
+                         "cleared to contact, Marcella 2026-12-02)")
     a = ap.parse_args()
+    exclude_ids = {int(x) for x in a.exclude_person_ids.split(",") if x.strip().isdigit()}
+    only_ids = {int(x) for x in a.only_person_ids.split(",") if x.strip().isdigit()}
 
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     if a.principal not in registry:
@@ -402,6 +418,8 @@ def main() -> int:
     orgs = _resolve_orgs(a.org_name, a.org_ids)
     display = a.display_name or registry[a.principal].get("display_name") or a.principal
     persons = pd_cache.persons_by_org_ids(list(orgs))
+    if only_ids:
+        persons = [p for p in persons if int(p["id"]) in only_ids]
 
     # classify blank-ICP people from their job title; write the verdict back on --apply
     classified = 0
@@ -426,6 +444,8 @@ def main() -> int:
     terr_slug = TERRITORY_SLUGS.get(a.principal, a.principal)
 
     def in_territory(p: dict) -> "tuple[bool, str]":
+        if a.no_territory:
+            return True, ""
         rel = p.get("org_id")
         oid = rel.get("value") if isinstance(rel, dict) else rel
         org = orgs.get(str(oid), {})
@@ -504,6 +524,7 @@ def main() -> int:
             already |= {int(k) for k in json.loads(state_file.read_text(encoding="utf-8-sig"))}
         except (json.JSONDecodeError, OSError, ValueError):
             pass
+    already |= exclude_ids
     fresh = [p for p in with_phone if int(p["id"]) not in already]
     skipped = len(with_phone) - len(fresh)
 
@@ -548,10 +569,12 @@ def main() -> int:
         org_name = orgs.get(str(oid), {}).get("name") or p.get("org_name") or ""
         for n in range(1, seq_count + 1):
             note = f"Call {p.get('name')} - {p.get(TITLE_KEY) or 'no title'} @ {', '.join(_valid_phones(p))}"
-            if n == 1:  # only the first done call adds the person to the sequence
+            if n == 1 and not a.no_voicemail:  # only the first done call adds the person to the sequence
                 note += '<br><br>[Clicking "Mark As Done" moves lead to a Voicemail Email Sequence in HotHawk]'
+            if a.no_voicemail:
+                note += "<br><br>[Re-engage call: this person is in the re-engage email sequence. No voicemail sequence.]"
             plan.append({
-                "subject": f"{display}: Call {n} - {_last_name(p)} from {org_name}",
+                "subject": f"{display}{' Re-engage' if a.no_voicemail else ''}: Call {n} - {_last_name(p)} from {org_name}",
                 "type": "call",
                 "owner_id": a.owner_id,
                 "person_id": int(p["id"]),  # bookkeeping only — sent as participants (v2 rule)

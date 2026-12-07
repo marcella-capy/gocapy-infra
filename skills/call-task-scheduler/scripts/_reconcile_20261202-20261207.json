@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-02",
+  "date_end": "2026-12-07",
+  "done_calls": 14,
+  "to_subscribe": [
+    {
+      "person_id": 73437,
+      "principal": "lnp",
+      "first_name": "Zachary",
+      "last_name": "Trites",
+      "email": "ztrites@relativityspace.com",
+      "company_name": "Relativity Space",
+      "phone": "(310) 666-2566",
+      "title": "Senior Manager, Vehicle Fluid Systems Supply Chain & Material Planning",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 111187
+    },
+    {
+      "person_id": 73457,
+      "principal": "lnp",
+      "first_name": "Lora",
+      "last_name": "Poston",
+      "email": "lposton@relativityspace.com",
+      "company_name": "Relativity Space",
+      "phone": "(562) 228-9894",
+      "title": "Global Manager, Sourcing",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 111190
+    },
+    {
+      "person_id": 3126,
+      "principal": "lnp",
+      "first_name": "Ryan",
+      "last_name": "Hu",
+      "email": "rhu@relativityspace.com",
+      "company_name": "Relativity Space",
+      "phone": "7146034592",
+      "title": "Senior Buyer",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 111193
+    },
+    {
+      "person_id": 27493,
+      "principal": "lnp",
+      "first_name": "Axel",
+      "last_name": "Hobson",
+      "email": "ahobson@reliable.co",
+      "company_name": "Reliable Robotics",
+      "phone": "6504585221",
+      "title": "Manager, Supply Chain",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 111235
+    },
+    {
+      "person_id": 13105,
+      "principal": "franklin",
+      "first_name": "Vasishta",
+      "last_name": "Ganti",
+      "email": "vasishta.ganti@itt.com",
+      "company_name": "ITT Aerospace Controls",
+      "phone": "(780) 777-1189",
+      "title": "Senior Manager, Global Commodity Castings",
+      "workspace_id": "023d4d35-245d-44ce-bc74-569d1d968f3d",
+      "sequence_id": "1bc2bdb0-689e-4650-9169-93c7b784b605",
+      "done_activity_id": 111241
+    },
+    {
+      "person_id": 41915,
+      "principal": "franklin",
+      "first_name": "Tiago",
+      "last_name": "Barreto",
+      "email": "tiago.barreto@itt.com",
+      "company_name": "ITT Aerospace Controls",
+      "phone": "(281) 967-8410",
+      "title": "Global Manager, Commodity",
+      "workspace_id": "023d4d35-245d-44ce-bc74-569d1d968f3d",
+      "sequence_id": "1bc2bdb0-689e-4650-9169-93c7b784b605",
+      "done_activity_id": 111244
+    },
+    {
+      "person_id": 41925,
+      "principal": "franklin",
+      "first_name": "Terry",
+      "last_name": "Stuck",
+      "email": "terry.stuck@itt.com",
+      "company_name": "ITT Aerospace Controls",
+      "phone": "(315) 568-7593",
+      "title": "Manager, Purchasing",
+      "workspace_id": "023d4d35-245d-44ce-bc74-569d1d968f3d",
+      "sequence_id": "1bc2bdb0-689e-4650-9169-93c7b784b605",
+      "done_activity_id": 111247
+    },
+    {
+      "person_id": 110611,
+      "principal": "general-foundry",
+      "first_name": "Englong",
+      "last_name": "Tan",
+      "email": "englong.tan@switchbackmedical.com",
+      "company_name": "Switchback",
+      "phone": "651.621.4537",
+      "title": "Principal Product Development Engineer",
+      "workspace_id": "9e14ce45-dca8-4c46-b30a-c17652222d2d",
+      "sequence_id": "82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26",
+      "done_activity_id": 111276
+    }
+  ],
+  "skipped": []
+}

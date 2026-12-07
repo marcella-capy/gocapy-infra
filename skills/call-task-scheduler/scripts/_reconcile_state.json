@@ -4982,5 +4982,20 @@
     "subscribed_at": "2026-11-24T13:03:01",
     "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
     "closed_activities": []
+  },
+  "13105": {
+    "subscribed_at": "2026-12-07T13:02:47",
+    "sequence_id": "1bc2bdb0-689e-4650-9169-93c7b784b605",
+    "closed_activities": []
+  },
+  "41915": {
+    "subscribed_at": "2026-12-07T13:02:47",
+    "sequence_id": "1bc2bdb0-689e-4650-9169-93c7b784b605",
+    "closed_activities": []
+  },
+  "41925": {
+    "subscribed_at": "2026-12-07T13:02:47",
+    "sequence_id": "1bc2bdb0-689e-4650-9169-93c7b784b605",
+    "closed_activities": []
   }
 }

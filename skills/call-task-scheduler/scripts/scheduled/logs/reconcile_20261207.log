@@ -1,0 +1,37 @@
+﻿=== 2026-12-07T13:02:01.9207160-08:00 call-task-reconcile START ===
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\reconcile_done_calls.py --since 2026-12-02
+  to-subscribe: Zachary Trites <ztrites@relativityspace.com> (Relativity Space) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Lora Poston <lposton@relativityspace.com> (Relativity Space) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Ryan Hu <rhu@relativityspace.com> (Relativity Space) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Axel Hobson <ahobson@reliable.co> (Reliable Robotics) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Vasishta Ganti <vasishta.ganti@itt.com> (ITT Aerospace Controls) -> seq 1bc2bdb0-689e-4650-9169-93c7b784b605 [franklin]
+  to-subscribe: Tiago Barreto <tiago.barreto@itt.com> (ITT Aerospace Controls) -> seq 1bc2bdb0-689e-4650-9169-93c7b784b605 [franklin]
+  to-subscribe: Terry Stuck <terry.stuck@itt.com> (ITT Aerospace Controls) -> seq 1bc2bdb0-689e-4650-9169-93c7b784b605 [franklin]
+  to-subscribe: Englong Tan <englong.tan@switchbackmedical.com> (Switchback) -> seq 82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26 [general-foundry]
+RESULT: ok - 14 done calls on 2026-12-02..2026-12-07, 8 to-subscribe, 0 skipped -> _reconcile_20261202-20261207.json
+
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\hothawk_subscribe.py --artifact _reconcile_20261202-20261207.json --apply
+  found lead 956023ce-95b4-405d-a5cc-05d43abefe4f: Zachary Trites <ztrites@relativityspace.com> (Relativity Space)
+  found lead 7ca73781-27f3-46e3-8042-9b9086868158: Lora Poston <lposton@relativityspace.com> (Relativity Space)
+  found lead 58af96a9-d5c0-4e3f-9282-ad2a0f7da055: Ryan Hu <rhu@relativityspace.com> (Relativity Space)
+  found lead da29420e-a7d3-4ff4-8939-575363ea1758: Axel Hobson <ahobson@reliable.co> (Reliable Robotics)
+  bulk-added 4 leads to list 'voicemail-called-lnp' (64b8b24a-ec17-4afe-aecf-f4fd6bf774dd)
+  appended list to campaign 532ff222-9db3-4344-b292-09eaa35eb62f
+  ERROR group [lnp]: POST /campaigns/532ff222-9db3-4344-b292-09eaa35eb62f/leads -> HTTP 422: {"code":"NO_ELIGIBLE_LEADS","message":"All selected leads are already enrolled in other campaigns. Set `allowLeadsInMultiple = true` to enrol overlapping leads anyway.","skippedLeadCount":4,"skippedLeads":[{"leadId":"58af96a9-d5c0-4e3f-9282-ad2a0f7da055","conflictingCampaignId":"a9c888af-3232-4aa8-910f-fb396365c75b","conflictingCampaignName":"LNP"},{"leadId":"7ca73781-27f3-46e3-8042-9b9086868158","conflictingCampaignId":"a9c888af-3232-4aa8-910f-fb396365c75b","conflictingCampaignName":"LNP"},{"leadId":"956023ce-95b4-405d-a5cc-05d43abefe4f","conflictingCampaignId":"a9c888af-3232-4aa8-910f-fb396365c75b","conflictingCampaignName":"LNP"},{"leadId":"da29420e-a7d3-4ff4-8939-575363ea1758","conflictingCampaignId":"a9c888af-3232-4aa8-910f-fb396365c75b","conflictingCampaignName":"LNP"}],"status":422} ΓÇö persons NOT marked
+  found lead 4e726503-2459-46c5-bff3-0ad461dfea95: Vasishta Ganti <vasishta.ganti@itt.com> (ITT Aerospace Controls)
+  found lead bf3eea3e-f8f3-4226-9260-c0b0c1f8761c: Tiago Barreto <tiago.barreto@itt.com> (ITT Aerospace Controls)
+  found lead 27a55c60-d100-416d-adf6-a2a0d2e581df: Terry Stuck <terry.stuck@itt.com> (ITT Aerospace Controls)
+  bulk-added 3 leads to list 'voicemail-called-franklin' (f7f2a99a-9cba-40a3-97ab-f821d7c7447f)
+  appended list to campaign 1bc2bdb0-689e-4650-9169-93c7b784b605
+  enrolled 3 leads into campaign 1bc2bdb0-689e-4650-9169-93c7b784b605
+  tagged 3 leads 'voicemail'
+  found lead da5e6d18-cbac-4d42-a5f8-31bd278c8445: Englong Tan <englong.tan@switchbackmedical.com> (Switchback)
+  bulk-added 1 leads to list 'voicemail-called-general-foundry' (44b0b0e1-9990-447f-a19e-4d497e78f2f5)
+  appended list to campaign 82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26
+  ERROR group [general-foundry]: POST /campaigns/82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26/leads -> HTTP 422: {"code":"NO_ELIGIBLE_LEADS","message":"All selected leads are already enrolled in other campaigns. Set `allowLeadsInMultiple = true` to enrol overlapping leads anyway.","skippedLeadCount":1,"skippedLeads":[{"leadId":"da5e6d18-cbac-4d42-a5f8-31bd278c8445","conflictingCampaignId":"2d825f12-08c9-4e26-afe1-f622bcbbb113","conflictingCampaignName":"General Foundry"}],"status":422} ΓÇö persons NOT marked
+RESULT: ok - marked 3 subscribed, 0 sibling activities auto-closed
+RESULT: partial - 3 leads pushed to list/campaign/tag; FAILED groups: lnp, general-foundry
+
+RESULT: error - HotHawk push partial (8 planned) ΓÇö see the failed groups above; those people stay unmarked and retry next run
+=== 2026-12-07T13:02:47.9054795-08:00 call-task-reconcile END (exit 1) ===
+alert sent via discord: ΓÜá∩╕Å Kodie: the call-task sync broke and didn't finish. Call tasks may be out of date. This needs a fix - ask Claude to look at the call-task sync.

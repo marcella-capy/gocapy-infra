@@ -1,0 +1,6 @@
+﻿=== 2026-12-04T13:02:01.9152025-08:00 call-task-reconcile START ===
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\reconcile_done_calls.py --since 2026-12-01
+RESULT: ok - 8 done calls on 2026-12-01..2026-12-04, 0 to-subscribe, 0 skipped -> _reconcile_20261201-20261204.json
+
+RESULT: ok - nothing to subscribe since 2026-12-01 (_reconcile_20261201-20261204.json)
+=== 2026-12-04T13:02:14.5518704-08:00 call-task-reconcile END (exit 0) ===
