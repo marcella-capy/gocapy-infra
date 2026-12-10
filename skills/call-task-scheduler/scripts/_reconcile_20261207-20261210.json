@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-07",
+  "date_end": "2026-12-10",
+  "done_calls": 29,
+  "to_subscribe": [
+    {
+      "person_id": 50328,
+      "principal": "lnp",
+      "first_name": "Alexander",
+      "last_name": "Jassemidis",
+      "email": "ajassemidis@relativityspace.com",
+      "company_name": "Relativity Space",
+      "phone": "(562) 480-4357",
+      "title": "Senior Global Supply Manager",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 111214
+    },
+    {
+      "person_id": 65888,
+      "principal": "lnp",
+      "first_name": "Norma",
+      "last_name": "Diaz",
+      "email": "ndiaz@relativityspace.com",
+      "company_name": "Relativity Space",
+      "phone": "5629000872",
+      "title": "Global Supply Chain Specialist, Vehicle Structures",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 111217
+    },
+    {
+      "person_id": 50445,
+      "principal": "franklin",
+      "first_name": "Peter",
+      "last_name": "Kline",
+      "email": "peter.kline@itt.com",
+      "company_name": "ITT Aerospace Controls",
+      "phone": "707-547-2638",
+      "title": "Casting Buyer",
+      "workspace_id": "023d4d35-245d-44ce-bc74-569d1d968f3d",
+      "sequence_id": "1bc2bdb0-689e-4650-9169-93c7b784b605",
+      "done_activity_id": 111259
+    },
+    {
+      "person_id": 54778,
+      "principal": "franklin",
+      "first_name": "Suzette",
+      "last_name": "Symons",
+      "email": "suzette.symons@itt.com",
+      "company_name": "ITT Aerospace Controls",
+      "phone": "7076953269",
+      "title": "Senior Buyer",
+      "workspace_id": "023d4d35-245d-44ce-bc74-569d1d968f3d",
+      "sequence_id": "1bc2bdb0-689e-4650-9169-93c7b784b605",
+      "done_activity_id": 111262
+    },
+    {
+      "person_id": 65914,
+      "principal": "franklin",
+      "first_name": "Grant",
+      "last_name": "Munson",
+      "email": "grant.munson@itt.com",
+      "company_name": "ITT Aerospace Controls",
+      "phone": "7075472639",
+      "title": "Machining Buyer",
+      "workspace_id": "023d4d35-245d-44ce-bc74-569d1d968f3d",
+      "sequence_id": "1bc2bdb0-689e-4650-9169-93c7b784b605",
+      "done_activity_id": 111265
+    },
+    {
+      "person_id": 110611,
+      "principal": "general-foundry",
+      "first_name": "Englong",
+      "last_name": "Tan",
+      "email": "englong.tan@switchbackmedical.com",
+      "company_name": "Switchback",
+      "phone": "651.621.4537",
+      "title": "Principal Product Development Engineer",
+      "workspace_id": "9e14ce45-dca8-4c46-b30a-c17652222d2d",
+      "sequence_id": "82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26",
+      "done_activity_id": 111276
+    }
+  ],
+  "skipped": []
+}

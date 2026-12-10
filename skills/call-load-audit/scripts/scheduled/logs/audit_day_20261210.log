@@ -1,0 +1,16 @@
+﻿=== 2026-12-10T13:04:01.9840041-08:00 call-load-audit DAY START ===
+≡ƒô₧ Call ΓåÆ HotHawk Load Audit ΓÇö Daily ΓÇö 2026-12-09
+Γ£à all loaded  ┬╖  9 calls / 9 people  ┬╖  9 loaded, 0 missing
+```
+principal  User          Company Name            # of Calls
+---------  ------------  ----------------------  ----------
+franklin   Ericka        ITT Aerospace Controls  3
+lnp        Ericka        Relativity Space        6
+-          -             -                       -
+           TOTAL Ericka                          9
+```
+
+discord: posted
+
+RESULT: ok - {"mode": "day", "window": ["2026-12-09", "2026-12-09"], "total_calls": 9, "people": 9, "loaded": 9, "missing": 0, "systemic": false}
+=== 2026-12-10T13:04:23.6003613-08:00 call-load-audit DAY END (exit 0) ===

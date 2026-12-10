@@ -5067,5 +5067,30 @@
     "subscribed_at": "2026-12-09T13:03:19",
     "sequence_id": "1bc2bdb0-689e-4650-9169-93c7b784b605",
     "closed_activities": []
+  },
+  "50328": {
+    "subscribed_at": "2026-12-10T13:02:47",
+    "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+    "closed_activities": []
+  },
+  "65888": {
+    "subscribed_at": "2026-12-10T13:02:47",
+    "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+    "closed_activities": []
+  },
+  "50445": {
+    "subscribed_at": "2026-12-10T13:02:47",
+    "sequence_id": "1bc2bdb0-689e-4650-9169-93c7b784b605",
+    "closed_activities": []
+  },
+  "54778": {
+    "subscribed_at": "2026-12-10T13:02:47",
+    "sequence_id": "1bc2bdb0-689e-4650-9169-93c7b784b605",
+    "closed_activities": []
+  },
+  "65914": {
+    "subscribed_at": "2026-12-10T13:02:47",
+    "sequence_id": "1bc2bdb0-689e-4650-9169-93c7b784b605",
+    "closed_activities": []
   }
 }
