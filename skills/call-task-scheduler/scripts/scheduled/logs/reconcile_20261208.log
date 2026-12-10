@@ -1,0 +1,30 @@
+﻿=== 2026-12-08T13:02:01.9058451-08:00 call-task-reconcile START ===
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\reconcile_done_calls.py --since 2026-12-03
+  to-subscribe: Zachary Trites <ztrites@relativityspace.com> (Relativity Space) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Lora Poston <lposton@relativityspace.com> (Relativity Space) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Ryan Hu <rhu@relativityspace.com> (Relativity Space) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Natalie Perez <nperez@relativityspace.com> (Relativity Space) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Axel Hobson <ahobson@reliable.co> (Reliable Robotics) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Englong Tan <englong.tan@switchbackmedical.com> (Switchback) -> seq 82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26 [general-foundry]
+RESULT: ok - 13 done calls on 2026-12-03..2026-12-08, 6 to-subscribe, 0 skipped -> _reconcile_20261203-20261208.json
+
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\hothawk_subscribe.py --artifact _reconcile_20261203-20261208.json --apply
+  found lead 956023ce-95b4-405d-a5cc-05d43abefe4f: Zachary Trites <ztrites@relativityspace.com> (Relativity Space)
+  found lead 7ca73781-27f3-46e3-8042-9b9086868158: Lora Poston <lposton@relativityspace.com> (Relativity Space)
+  found lead 58af96a9-d5c0-4e3f-9282-ad2a0f7da055: Ryan Hu <rhu@relativityspace.com> (Relativity Space)
+  found lead 377d20e4-86e7-4f93-ba56-1ef1802dd61e: Natalie Perez <nperez@relativityspace.com> (Relativity Space)
+  found lead da29420e-a7d3-4ff4-8939-575363ea1758: Axel Hobson <ahobson@reliable.co> (Reliable Robotics)
+  bulk-added 5 leads to list 'voicemail-called-lnp' (64b8b24a-ec17-4afe-aecf-f4fd6bf774dd)
+  appended list to campaign 532ff222-9db3-4344-b292-09eaa35eb62f
+  enrolled 5 leads into campaign 532ff222-9db3-4344-b292-09eaa35eb62f
+  tagged 5 leads 'voicemail'
+  found lead da5e6d18-cbac-4d42-a5f8-31bd278c8445: Englong Tan <englong.tan@switchbackmedical.com> (Switchback)
+  bulk-added 1 leads to list 'voicemail-called-general-foundry' (44b0b0e1-9990-447f-a19e-4d497e78f2f5)
+  appended list to campaign 82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26
+  ERROR group [general-foundry]: POST /campaigns/82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26/leads -> HTTP 422: {"code":"NO_ELIGIBLE_LEADS","message":"All selected leads are already enrolled in other campaigns. Set `allowLeadsInMultiple = true` to enrol overlapping leads anyway.","skippedLeadCount":1,"skippedLeads":[{"leadId":"da5e6d18-cbac-4d42-a5f8-31bd278c8445","conflictingCampaignId":"2d825f12-08c9-4e26-afe1-f622bcbbb113","conflictingCampaignName":"General Foundry"}],"status":422} ΓÇö persons NOT marked
+RESULT: ok - marked 5 subscribed, 0 sibling activities auto-closed
+RESULT: partial - 5 leads pushed to list/campaign/tag; FAILED groups: general-foundry
+
+RESULT: error - HotHawk push partial (6 planned) ΓÇö see the failed groups above; those people stay unmarked and retry next run
+=== 2026-12-08T13:02:46.3120477-08:00 call-task-reconcile END (exit 1) ===
+alert sent via discord: ΓÜá∩╕Å Kodie: the call-task sync broke and didn't finish. Call tasks may be out of date. This needs a fix - ask Claude to look at the call-task sync.

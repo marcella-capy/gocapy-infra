@@ -4997,5 +4997,75 @@
     "subscribed_at": "2026-12-07T13:02:47",
     "sequence_id": "1bc2bdb0-689e-4650-9169-93c7b784b605",
     "closed_activities": []
+  },
+  "73437": {
+    "subscribed_at": "2026-12-08T13:02:46",
+    "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+    "closed_activities": []
+  },
+  "73457": {
+    "subscribed_at": "2026-12-08T13:02:46",
+    "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+    "closed_activities": []
+  },
+  "3126": {
+    "subscribed_at": "2026-12-08T13:02:46",
+    "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+    "closed_activities": []
+  },
+  "75898": {
+    "subscribed_at": "2026-12-08T13:02:46",
+    "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+    "closed_activities": []
+  },
+  "27493": {
+    "subscribed_at": "2026-12-08T13:02:46",
+    "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+    "closed_activities": []
+  },
+  "19380": {
+    "subscribed_at": "2026-12-09T13:03:19",
+    "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+    "closed_activities": []
+  },
+  "21350": {
+    "subscribed_at": "2026-12-09T13:03:19",
+    "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+    "closed_activities": []
+  },
+  "21390": {
+    "subscribed_at": "2026-12-09T13:03:19",
+    "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+    "closed_activities": []
+  },
+  "21576": {
+    "subscribed_at": "2026-12-09T13:03:19",
+    "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+    "closed_activities": []
+  },
+  "21719": {
+    "subscribed_at": "2026-12-09T13:03:19",
+    "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+    "closed_activities": []
+  },
+  "23161": {
+    "subscribed_at": "2026-12-09T13:03:19",
+    "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+    "closed_activities": []
+  },
+  "41989": {
+    "subscribed_at": "2026-12-09T13:03:19",
+    "sequence_id": "1bc2bdb0-689e-4650-9169-93c7b784b605",
+    "closed_activities": []
+  },
+  "66283": {
+    "subscribed_at": "2026-12-09T13:03:19",
+    "sequence_id": "1bc2bdb0-689e-4650-9169-93c7b784b605",
+    "closed_activities": []
+  },
+  "1065": {
+    "subscribed_at": "2026-12-09T13:03:19",
+    "sequence_id": "1bc2bdb0-689e-4650-9169-93c7b784b605",
+    "closed_activities": []
   }
 }

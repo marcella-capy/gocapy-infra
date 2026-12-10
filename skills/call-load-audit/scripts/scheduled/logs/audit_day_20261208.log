@@ -1,0 +1,28 @@
+﻿=== 2026-12-08T13:04:01.8912864-08:00 call-load-audit DAY START ===
+≡ƒô₧ Call ΓåÆ HotHawk Load Audit ΓÇö Daily ΓÇö 2026-12-07
+ΓÜá∩╕Å 2 NOT loaded  ┬╖  12 calls / 12 people  ┬╖  10 loaded, 2 missing
+```
+principal        User          Company Name            # of Calls
+---------------  ------------  ----------------------  ----------
+franklin         Ericka        ITT Aerospace Controls  3
+general-foundry  Ericka        Switchback              1
+lnp              Ericka        Relativity Space        3
+lnp              Ericka        Reliable Robotics       1
+patriot-forge    Ericka        Portal Space Systems    2
+patriot-forge    Ericka        Stoke                   2
+-                -             -                       -
+                 TOTAL Ericka                          12
+```
+ΓÜá∩╕Å NOT LOADED (2) ΓÇö done calls that never reached HotHawk:
+```
+principal      User    Company               Person                                         why
+-------------  ------  --------------------  ---------------------------------------------  ---------------------------------------------
+patriot-forge  Ericka  Portal Space Systems  Neil Baleva <n.baleva@portalsystems.space>     not-enrolled (on list only / draft campaign?)
+patriot-forge  Ericka  Portal Space Systems  Safy Sherif <safy.sherif@portalsystems.space>  not-enrolled (on list only / draft campaign?)
+```
+Fix: activate/enroll the campaign in HotHawk, or re-run the reconcile (`reconcile_done_calls.py --since <date> --apply`) for these people.
+
+discord: posted
+
+RESULT: ok - {"mode": "day", "window": ["2026-12-07", "2026-12-07"], "total_calls": 12, "people": 12, "loaded": 10, "missing": 2, "systemic": false}
+=== 2026-12-08T13:04:56.1664872-08:00 call-load-audit DAY END (exit 0) ===
