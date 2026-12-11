@@ -144,12 +144,14 @@ def main() -> int:
         groups.setdefault((e["workspace_id"], e["sequence_id"], e["principal"]), []).append(e)
 
     subscribed_pids = []
+    skipped_total = 0
     failed_groups = []
     for (ws, seq, principal), rows in groups.items():
         list_name = f"voicemail-called-{principal}"
         list_id = _find_or_create("lists", ws, list_name, a.apply)
         tag_id = _find_or_create("tags", ws, TAG_NAME, a.apply)
         lead_ids = []
+        lead_emails = {}   # lead id -> lower-cased email, for the skipped-lead report
         group_pids = []
         for e in rows:
             who = f"{e['first_name']} {e['last_name']} <{e['email']}> ({e['company_name']})"
@@ -160,6 +162,7 @@ def main() -> int:
             if lead:
                 print(f"  found lead {lead['id']}: {who}")
                 lead_ids.append(lead["id"])
+                lead_emails[lead["id"]] = e["email"].strip().lower()
                 group_pids.append(e["person_id"])
                 continue
             if not a.apply:
@@ -181,6 +184,7 @@ def main() -> int:
                 body={"firstName": e["first_name"], "lastName": e["last_name"]})
             print(f"  created lead {lead.get('id')}: {who}")
             lead_ids.append(lead["id"])
+            lead_emails[lead["id"]] = e["email"].strip().lower()
             group_pids.append(e["person_id"])
 
         if not a.apply:
@@ -222,28 +226,68 @@ def main() -> int:
             print(f"  appended list to campaign {seq}")
         # Appending an ALREADY-attached list is a server-side no-op and never enrols new list
         # members — enrol the leads explicitly (only works on ACTIVE/PAUSED campaigns).
+        # HotHawk will not enrol a lead that is still in ANOTHER campaign (usually the principal's
+        # main sequence). Marcella 2026-12-11: that is a normal skip, not a failure - the person
+        # gets no voicemail follow-up and is NOT retried. A mixed batch returns 200 and skips the
+        # busy leads quietly; an all-busy batch returns 422 NO_ELIGIBLE_LEADS. Both are handled
+        # here so the log only ever says "enrolled" for people HotHawk really took.
         r = _hh("POST", f"/campaigns/{seq}/leads", body={"leadIds": lead_ids}, fatal=False)
+        skipped_ids = None
         if r.get("_error") == 409:
             print(f"  NOTE: campaign {seq} is DRAFT — leads are on the attached list but NOT "
                   f"enrolled; after activating the campaign, enrol them via "
                   f"POST /campaigns/{seq}/leads")
+            _hh("PUT", f"/contacts-tags/{tag_id}/contacts",
+                body={"selectionType": "ids", "leadIds": lead_ids})
+            print(f"  tagged {len(lead_ids)} leads '{TAG_NAME}'")
+            subscribed_pids.extend(group_pids)
+            continue
+        elif r.get("_error") == 422 and "NO_ELIGIBLE_LEADS" in (r.get("_detail") or ""):
+            skipped_ids = set(lead_ids)
         elif r.get("_error"):
             print(f"  ERROR group [{principal}]: POST /campaigns/{seq}/leads -> "
                   f"HTTP {r['_error']}: {r['_detail']} — persons NOT marked")
             failed_groups.append(principal)
             continue
-        else:
-            print(f"  enrolled {len(lead_ids)} leads into campaign {seq}")
-        _hh("PUT", f"/contacts-tags/{tag_id}/contacts", body={"selectionType": "ids", "leadIds": lead_ids})
-        print(f"  tagged {len(lead_ids)} leads '{TAG_NAME}'")
+        elif isinstance(r, dict) and "skippedLeads" in r:
+            skipped_ids = {(x.get("leadId") or x.get("id")) if isinstance(x, dict) else x
+                           for x in (r.get("skippedLeads") or [])} & set(lead_ids)
+        told_by_hothawk = skipped_ids is not None
+        if skipped_ids is None:
+            # The reply did not say who was skipped - ask the campaign about each lead instead.
+            skipped_ids = set()
+            for lid, em in lead_emails.items():
+                got = _rows(_hh("GET", f"/campaigns/{seq}/leads", {"search": em, "take": 5},
+                                fatal=False)) or []
+                if not any(em in json.dumps(x).lower() for x in got):
+                    skipped_ids.add(lid)
+        enrolled_ids = [i for i in lead_ids if i not in skipped_ids]
+        if enrolled_ids:
+            print(f"  enrolled {len(enrolled_ids)} leads into campaign {seq}")
+            _hh("PUT", f"/contacts-tags/{tag_id}/contacts",
+                body={"selectionType": "ids", "leadIds": enrolled_ids})
+            print(f"  tagged {len(enrolled_ids)} leads '{TAG_NAME}'")
+        if skipped_ids:
+            print(f"  skipped {len(skipped_ids)} leads still in another campaign (no voicemail "
+                  f"follow-up, not retried): "
+                  + ", ".join(sorted(lead_emails.get(i, str(i)) for i in skipped_ids)))
+            skipped_total += len(skipped_ids)
+            # Take them back off the voicemail list so a later list sync can never enrol them late.
+            d = _hh("DELETE", f"/contacts-lists/{list_id}/contacts",
+                    body={"selectionType": "ids", "leadIds": sorted(skipped_ids)},
+                    fatal=False) if told_by_hothawk else {}
+            if isinstance(d, dict) and d.get("_error"):
+                print(f"  NOTE: could not take the skipped leads off list '{list_name}' "
+                      f"(HTTP {d['_error']}) - harmless, they are not enrolled")
         subscribed_pids.extend(group_pids)
 
     if a.apply and subscribed_pids:
         _mark_subscribed(subscribed_pids, a.delete_remaining, apply=True,
                          close_siblings=a.close_siblings)
     status = "ok" if not failed_groups else "partial"
-    print(f"RESULT: {status} - {len(subscribed_pids)} leads "
+    print(f"RESULT: {status} - {len(subscribed_pids) - skipped_total} leads "
           f"{'pushed to list/campaign/tag' if a.apply else 'planned (DRY-RUN)'}"
+          + (f", {skipped_total} skipped (still in another campaign)" if skipped_total else "")
           + (f"; FAILED groups: {', '.join(failed_groups)}" if failed_groups else ""))
     return 0
 

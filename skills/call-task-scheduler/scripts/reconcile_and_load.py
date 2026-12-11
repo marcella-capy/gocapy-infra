@@ -99,7 +99,11 @@ def main() -> int:
               f"groups above; those people stay unmarked and retry next run")
         return 1
 
-    print(f"RESULT: ok - {len(entries)} people loaded into HotHawk since {since} "
+    sk = re.search(r"RESULT: ok - \d+ leads .*?, (\d+) skipped", out)
+    skipped = int(sk.group(1)) if sk else 0
+    print(f"RESULT: ok - {len(entries) - skipped} people loaded into HotHawk"
+          + (f", {skipped} skipped (still in another campaign)" if skipped else "")
+          + f" since {since} "
           f"({artifact.name}){' [DRY-RUN]' if a.dry_run else ''}")
     return 0
 

@@ -151,7 +151,7 @@ def _email_ok(rec: dict) -> bool:
 def sheet_status(status: str) -> str:
     """What goes in the sheet's Status cell (Marcella 2026-11-19: just 'Done'; the detail stays in
     the log and the audit file). Failures keep their reason so she can see why."""
-    return status if status.startswith(("Not done", "(dry")) or not status else "Done"
+    return status if status.startswith(("Not done", "(dry", CLOSED_GONE)) or not status else "Done"
 
 
 def ids_from(cell: str) -> "int | None":
@@ -452,9 +452,19 @@ def remember_pair(root: Path, entity: str, keep: int, loser: int, dry: bool) -> 
         f.write_text(json.dumps(data, indent=1), encoding="utf-8")
 
 
+# A row whose record is STILL gone on its one retry is closed with this Status and never tried again
+# (2026-12-10: two such rows failed every hourly run for two weeks and raised a false alert).
+CLOSED_GONE = "Record no longer exists"
+
+
 def retry_gone(status: str) -> bool:
-    """A row that failed only because a record was already merged away is retried (2026-11-24)."""
+    """A row that failed only because a record was already merged away is retried ONCE (2026-11-24)."""
     return status.strip().startswith("Not done: one of the records is gone")
+
+
+def settle_gone(status: str, before: str) -> str:
+    """Second 'gone' in a row (the row's Status already said gone) -> close the row for good."""
+    return CLOSED_GONE if retry_gone(status) and retry_gone(before) else status
 
 
 def survivor_map(root: Path, entity: str) -> dict:
@@ -621,7 +631,7 @@ def main() -> int:
     sh = gc.open_by_key(state["review_sheet_id"])
     out = dc.out_dir(root, "sheet")
     pd, budget = PD(pd_call, a.dry_run), dc.Budget()
-    tally = {"done": 0, "failed": 0, "dry": 0, "lookups": 0}
+    tally = {"done": 0, "failed": 0, "dry": 0, "lookups": 0, "gone": 0}
     used_today = actions_today(out)  # earlier runs today count toward --daily-cap
 
     def budget_ok():
@@ -631,6 +641,10 @@ def main() -> int:
     stop = ""
 
     def count(status: str) -> None:
+        # A record that no longer exists is not a job failure: nothing to merge, nothing to alert on.
+        if retry_gone(status) or status.startswith(CLOSED_GONE):
+            tally["gone"] += 1
+            return
         tally["failed"] += status.startswith("Not done")
         tally["dry"] += status.startswith("(dry")
         tally["done"] += not status.startswith(("Not done", "(dry"))
@@ -696,6 +710,7 @@ def main() -> int:
                 status = run_one(dec, entity, keep, loser)
             except Exception as exc:  # noqa: BLE001 - one bad row never stops the rest
                 status = f"Not done: error {str(exc)[:80]}"
+        status = settle_gone(status, row[R["status"]])
         dc.log(f"[sheet] row {i} {dec} {entity} keep={keep} other={loser}: {status}")
         count(status)
         if not a.dry_run:
@@ -727,11 +742,11 @@ def main() -> int:
                 continue
             ticked = row[C["dnm"]].strip().upper() in ("TRUE", "YES", "X")
             if ticked:
-                due.append((0, i, "do not merge", entity, keep, loser))
+                due.append((0, i, "do not merge", entity, keep, loser, row[C["status"]]))
             elif a.now or (row[C["merges_on"]].strip() and as_date(row[C["merges_on"]]) <= TODAY):
                 action = (row[C["action"]].strip() or "Merge").lower()
-                due.append((1 if entity == "organizations" else 2, i, action, entity, keep, loser))
-        for _, i, dec, entity, keep, loser in sorted(due):
+                due.append((1 if entity == "organizations" else 2, i, action, entity, keep, loser, row[C["status"]]))
+        for _, i, dec, entity, keep, loser, before in sorted(due):
             if a.max_merges is not None and dec != "do not merge" and tally["done"] >= a.max_merges:
                 break
             if not keep or not loser:
@@ -745,11 +760,12 @@ def main() -> int:
                     status = run_one(dec, entity, keep, loser)
                 except Exception as exc:  # noqa: BLE001
                     status = f"Not done: error {str(exc)[:80]}"
+            status = settle_gone(status, before)
             dc.log(f"[scheduled] row {i} {dec} {entity} keep={keep} other={loser}: {status}")
             count(status)
             if not a.dry_run:
                 ws2.update_cell(i, C["status"] + 1, sheet_status(status))
-    print(f"RESULT: sheet done={tally['done']} not_done={tally['failed']} dry={tally['dry']} "
+    print(f"RESULT: sheet done={tally['done']} not_done={tally['failed']} gone={tally['gone']} dry={tally['dry']} "
           f"lookups={tally['lookups']}" + (f" stopped={stop}" if stop else ""))
     return 3 if tally["failed"] else 0
 

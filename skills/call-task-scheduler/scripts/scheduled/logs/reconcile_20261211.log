@@ -1,0 +1,21 @@
+﻿=== 2026-12-11T13:02:01.9878844-08:00 call-task-reconcile START ===
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\reconcile_done_calls.py --since 2026-12-08
+  to-subscribe: Ismael Gutierrez <igutierrez@relativityspace.com> (Relativity Space) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Englong Tan <englong.tan@switchbackmedical.com> (Switchback) -> seq 82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26 [general-foundry]
+RESULT: ok - 27 done calls on 2026-12-08..2026-12-11, 2 to-subscribe, 0 skipped -> _reconcile_20261208-20261211.json
+
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\hothawk_subscribe.py --artifact _reconcile_20261208-20261211.json --apply
+  found lead 496edd00-484c-4632-a419-2b065bfcc43d: Ismael Gutierrez <igutierrez@relativityspace.com> (Relativity Space)
+  bulk-added 1 leads to list 'voicemail-called-lnp' (64b8b24a-ec17-4afe-aecf-f4fd6bf774dd)
+  appended list to campaign 532ff222-9db3-4344-b292-09eaa35eb62f
+  enrolled 1 leads into campaign 532ff222-9db3-4344-b292-09eaa35eb62f
+  tagged 1 leads 'voicemail'
+  found lead da5e6d18-cbac-4d42-a5f8-31bd278c8445: Englong Tan <englong.tan@switchbackmedical.com> (Switchback)
+  bulk-added 1 leads to list 'voicemail-called-general-foundry' (44b0b0e1-9990-447f-a19e-4d497e78f2f5)
+  appended list to campaign 82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26
+  skipped 1 leads still in another campaign (no voicemail follow-up, not retried): englong.tan@switchbackmedical.com
+RESULT: ok - marked 2 subscribed, 0 sibling activities auto-closed
+RESULT: ok - 1 leads pushed to list/campaign/tag, 1 skipped (still in another campaign)
+
+RESULT: ok - 1 people loaded into HotHawk, 1 skipped (still in another campaign) since 2026-12-08 (_reconcile_20261208-20261211.json)
+=== 2026-12-11T13:02:34.5737182-08:00 call-task-reconcile END (exit 0) ===

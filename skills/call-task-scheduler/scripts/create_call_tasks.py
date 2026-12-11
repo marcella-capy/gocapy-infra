@@ -56,6 +56,15 @@ import capy_env  # noqa: E402
 import pd_cache  # noqa: E402
 import territory_filter  # noqa: E402  (shared with the research pipeline)
 from business_days import add_business_days  # noqa: E402
+import account_runs  # noqa: E402  (90-day company reuse, Marcella 2026-12-11)
+import buyer_profile  # noqa: E402  (per-principal fit grade, Marcella 2026-12-11)
+
+try:  # the ONE shared Person ICP title classifier (unlisted title = No since 2026-11-06)
+    import enr_paths  # noqa: E402
+    sys.path.insert(0, str(enr_paths.skill("people-icp-classifier")))
+    from classify_people_icp import classify_title as _shared_classify  # noqa: E402
+except Exception:  # noqa: BLE001 - without it blank-ICP people simply stay blank
+    _shared_classify = None
 
 ICP_KEY = "1a8684b9333f530c727f9bff307391d3d200c897"      # Person ICP (Yes/No)
 TITLE_KEY = "ef54f66e8242d193fd263fa16ac83850271b2794"    # Person Job Title
@@ -65,6 +74,9 @@ PERSON_STATE_KEY = "67e678e89a3a8eb69a576f550d6446b224f17980"    # Person Contac
 PERSON_CITY_KEY = "6ddd2290f7538daf39859ad788295374aa1ae5f9"     # Person Contact City
 PERSON_COUNTRY_KEY = "cec25dc64c9744b2f1c5109572ef6285eef4cf27"  # Person Contact Country
 ORG_STATE_KEY = "997336778f6e562b0d0db2578037c30125e72f85"       # Company State (fallback)
+ORG_INDUSTRY_KEY = "6c03ee8ae1fd876379a086dfbafc911148124f25"    # Company Industry
+PERSON_RESEARCH_KEY = "63edeb330eeb2cf8c3813691af27bcbc702373ee"  # Person Research (LinkedIn text)
+FIT_PHONE_MAX = 15        # fit mode: phone lookups per account run, A then B then C
 CLAY_WEBHOOKS = HERE.parent / "references" / "clay-webhooks.json"
 MIN_CALLABLE_DEFAULT = 5  # orgs with fewer callable people go to the Clay company table
 MAX_PEOPLE_PER_RUN = 25   # hard cap; a re-run within ROTATION_DAYS gets the NEXT 25 people
@@ -228,46 +240,20 @@ def prioritize(people: list, total_with_phone: int, non_buyers: "list | None" = 
     return capped, len(people) + len(non_buyers) - len(capped)
 
 
-# ── ICP job-title classifier (mirrors people-icp-classifier/classify_people_icp.py) ────────────
-# Default-Yes; positive procurement keywords win over overlapping excludes; empty title -> blank.
+# ── ICP job-title classifier ───────────────────────────────────────────────────────────────────
+# The local default-Yes copy that lived here was retired 2026-12-11: it wrote "Yes" on any
+# unlisted title, against the 2026-11-06 rule. The shared classifier is the only source now.
 
-ICP_POS_PHRASES = ["supply chain manager", "supply chain", "product development engineer",
-                   "program manager", "category manager", "contract manager"]
-ICP_POS_WORDS = ["procurement", "sourcing", "supplier", "buyer", "purchasing", "buy", "commodity",
-                 "forging", "forged", "forgings", "machining", "machined", "casting", "plastic", "rubber"]
-ICP_NEG_PHRASES = ["human resources", "m&a", "e-commerce"]
-ICP_NEG_WORDS = ["janitor", "custodian", "babysitter", "machinist", "ceo", "coo", "chief", "marketing",
-                 "hr", "inventory", "warehouse", "payroll", "sales", "compliance", "cloud", "digital",
-                 "oracle", "cnc", "accounting", "accountant", "designer", "logistics", "logistic",
-                 "logisti", "staff", "cybersecurity", "integration", "finance", "indirect", "commercial",
-                 "quality", "shipping", "receiving", "human", "welder", "assembly", "assembler",
-                 "customer", "service", "mro", "technology", "software", "board", "qa", "business",
-                 "account", "financial", "talent", "acquisition", "process", "electronics", "learning",
-                 "information", "avionics", "structures", "stress", "field", "fleet", "transportation",
-                 "technician", "foreman", "control", "cost", "intern", "schedule", "traffic", "freight",
-                 "workers", "recruiter", "capital", "capex", "expeditor", "test", "repair", "flight",
-                 "handler", "scheduling", "aftermarket", "systems", "airport", "scheduler", "crew",
-                 "electrical", "substation", "transformation", "building", "training", "education",
-                 "investor", "climate", "medical", "culture", "delivery", "pmo", "data", "analytics",
-                 "commerce", "facilities", "composites", "engineering", "maintenance", "administrator",
-                 "assistant", "developer", "additive", "raw", "cyber", "it", "chemicals", "contractor"]
-
-
-def classify_title(title: str) -> str:
-    """'Yes' / 'No' / '' (blank for empty title)."""
-    t = (title or "").strip().lower()
-    if not t:
+def classify_title(title: str, org_industry: str = "") -> str:
+    """'Yes' / 'No' / '' (blank for an empty title, or when the shared classifier is missing)."""
+    if _shared_classify is None or not (title or "").strip():
         return ""
+    return _shared_classify(title, org_industry or None)[0] or ""
 
-    def phrase_hit(ph):
-        return re.search(r"(?<![a-z0-9])" + re.escape(ph) + r"(?![a-z0-9])", t) is not None
 
-    tokens = set(re.findall(r"[a-z0-9]+", t))
-    if any(phrase_hit(ph) for ph in ICP_POS_PHRASES) or tokens & set(ICP_POS_WORDS):
-        return "Yes"
-    if any(phrase_hit(ph) for ph in ICP_NEG_PHRASES) or tokens & set(ICP_NEG_WORDS):
-        return "No"
-    return "Yes"
+def _org_id_of(p: dict):
+    rel = p.get("org_id")
+    return rel.get("value") if isinstance(rel, dict) else rel
 
 
 # ── snapshot helpers ────────────────────────────────────────────────────────────────────────────
@@ -406,7 +392,12 @@ def main() -> int:
     ap.add_argument("--no-territory", action="store_true",
                     help="skip the territory gate (winloss-reengage only: companies with a past deal are "
                          "cleared to contact, Marcella 2026-12-02)")
+    ap.add_argument("--fit-preview", action="store_true",
+                    help="DRY-RUN only: grade people against the principal's DRAFT buyer profile, to show "
+                         "Marcella what the fit rules would pick before she approves the profile")
     a = ap.parse_args()
+    if a.fit_preview and a.apply:
+        sys.exit("ERROR: --fit-preview is a dry-run preview; a draft buyer profile never writes")
     exclude_ids = {int(x) for x in a.exclude_person_ids.split(",") if x.strip().isdigit()}
     only_ids = {int(x) for x in a.only_person_ids.split(",") if x.strip().isdigit()}
 
@@ -426,7 +417,8 @@ def main() -> int:
     for p in persons:
         if str(p.get(ICP_KEY) or "").strip():
             continue
-        verdict = classify_title(p.get(TITLE_KEY) or "")
+        verdict = classify_title(p.get(TITLE_KEY) or "",
+                                 orgs.get(str(_org_id_of(p)), {}).get(ORG_INDUSTRY_KEY) or "")
         if not verdict:
             continue
         if a.apply:
@@ -439,6 +431,54 @@ def main() -> int:
               + ("" if a.apply else " (DRY-RUN, not written back)"))
 
     icp_yes = [p for p in persons if str(p.get(ICP_KEY) or "").strip().lower() == "yes"]
+
+    # FIT MODE (Marcella 2026-12-11): when the principal has an APPROVED buyer profile, the
+    # people are picked by their fit grade for THIS principal (A proven on its deals here,
+    # B title in its profile, C LinkedIn names the process), not by the shared Person ICP.
+    # X = not a fit: no call task, no phone lookup. --only-person-ids runs name their people
+    # themselves, so they keep the plain path. No approved profile -> nothing changes.
+    prof_slug = buyer_profile.slug_of(a.principal) or TERRITORY_SLUGS.get(a.principal, a.principal)
+    fit_mode = not only_ids and bool(a.fit_preview or buyer_profile.approved(prof_slug))
+    fit: dict = {}
+    left_company = 0
+    reuse_notes = []
+    if fit_mode:
+        stay: dict = {}
+        for oid in orgs:
+            asof, statuses = account_runs.still_there(oid)
+            if asof:
+                reuse_notes.append(f"reused still-there check from {asof}")
+                stay.update(statuses)
+            prev = account_runs.last_run(oid)
+            if prev:
+                reuse_notes.append(f"company last run {prev['date']} for {prev['principal']}")
+        deals_cache: dict = {}
+        pool = []
+        for p in persons:
+            name = (p.get("name") or "").strip()
+            status = stay.get(name.lower()) or stay.get(buyer_profile.norm_name(name)) or ""
+            if account_runs.has_left(status):
+                left_company += 1
+                continue
+            oid = str(_org_id_of(p) or "")
+            if oid not in deals_cache:
+                deals_cache[oid] = buyer_profile.deal_people(prof_slug, oid)
+            g, why = buyer_profile.grade(
+                prof_slug, p.get(TITLE_KEY) or "", name=name, org_id=oid,
+                research=str(p.get(PERSON_RESEARCH_KEY) or ""), deals_at_org=deals_cache[oid],
+                allow_draft=a.fit_preview)
+            fit[int(p["id"])] = (g or "X", why)
+            if g in ("A", "B", "C"):
+                pool.append(p)
+        icp_yes = pool
+        counts = {k: sum(1 for g, _ in fit.values() if g == k) for k in "ABCX"}
+        print(f"  FIT for {prof_slug}{' (DRAFT profile preview)' if a.fit_preview else ''}: "
+              f"A {counts['A']}  B {counts['B']}  C {counts['C']}  not-a-fit {counts['X']}  "
+              f"left-company {left_company}" + ("  | " + "; ".join(reuse_notes) if reuse_notes else ""))
+
+    def grade_key(p: dict):
+        return ("ABC".find(fit.get(int(p["id"]), ("C", ""))[0]),
+                buyer_profile.title_boost(prof_slug, p.get(TITLE_KEY) or ""), tier_of(p))
 
     # territory gate: out-of-territory people skipped ENTIRELY (no tasks, no Clay)
     terr_slug = TERRITORY_SLUGS.get(a.principal, a.principal)
@@ -509,6 +549,8 @@ def main() -> int:
     # consume a cap slot — they join the no-phone bucket (org note + Clay phone-finder) instead.
     with_phone = [p for p in icp_yes if _valid_phones(p)]
     no_phone = [p for p in icp_yes if not _valid_phones(p)]
+    if fit_mode:
+        no_phone.sort(key=grade_key)
     bad_format = [p for p in no_phone if _phones(p)]
     for p in bad_format:
         print(f"  phone format rejected: {p.get('name')} {_phones(p)} -> routed to no-phone bucket")
@@ -532,7 +574,7 @@ def main() -> int:
     # buyer (Marcella 2026-10-22). Same territory / duplicate / phone / rotation gates; no-phone
     # non-buyers get nothing (no note, no Clay). Tier-4 program managers stay never-called.
     non_buyer_by_human: dict = {}
-    for p in persons:
+    for p in ([] if fit_mode else persons):  # fit mode: a not-a-fit person is never called
         if str(p.get(ICP_KEY) or "").strip().lower() == "yes" or not _valid_phones(p):
             continue
         if tier_of(p) == 4 or not in_territory(p)[0]:
@@ -547,7 +589,11 @@ def main() -> int:
     non_buyer_ids = {int(p["id"]) for p in non_buyers}
 
     # priority order (tier-1 mgmt titles first, non-buyers last) + hard cap per run
-    todo, deprioritized = prioritize(fresh, len(with_phone), non_buyers)
+    if fit_mode:
+        ranked = sorted(fresh, key=grade_key)
+        todo, deprioritized = ranked[:MAX_PEOPLE_PER_RUN], max(0, len(ranked) - MAX_PEOPLE_PER_RUN)
+    else:
+        todo, deprioritized = prioritize(fresh, len(with_phone), non_buyers)
     non_buyer_tasked = sum(1 for p in todo if int(p["id"]) in non_buyer_ids)
 
     if a.test:
@@ -569,6 +615,9 @@ def main() -> int:
         org_name = orgs.get(str(oid), {}).get("name") or p.get("org_name") or ""
         for n in range(1, seq_count + 1):
             note = f"Call {p.get('name')} - {p.get(TITLE_KEY) or 'no title'} @ {', '.join(_valid_phones(p))}"
+            if fit_mode:
+                g, why = fit.get(int(p["id"]), ("", ""))
+                note += f"<br>Why this person for {display}: {why}"
             if n == 1 and not a.no_voicemail:  # only the first done call adds the person to the sequence
                 note += '<br><br>[Clicking "Mark As Done" moves lead to a Voicemail Email Sequence in HotHawk]'
             if a.no_voicemail:
@@ -583,13 +632,37 @@ def main() -> int:
                 "note": note,
             })
 
+    # phone lookups. Plain path: tier-1 titles minus the CLAY_EXCLUDE blocklist, max 10.
+    # Fit mode: the right-fit people in grade order (engineers included when the profile says
+    # so), max FIT_PHONE_MAX per account, and nobody who was already sent in the last 90 days
+    # for ANY principal - found or not (account_runs).
+    if fit_mode:
+        phone_reused = [p for p in no_phone
+                        if account_runs.looked_up_recently(_org_id_of(p), p["id"])]
+        clay_candidates = [p for p in no_phone if p not in phone_reused][:FIT_PHONE_MAX]
+    else:
+        phone_reused = []
+        clay_candidates = [p for p in no_phone
+                           if tier_of(p) == 1 and clay_eligible(p)][:CLAY_PEOPLE_MAX]
+
     if not a.apply:
+        if fit_mode:
+            for p in sorted(icp_yes, key=grade_key):
+                g, why = fit[int(p["id"])]
+                where = ("TASK" if p in todo else "over cap" if p in fresh else
+                         "has recent task" if p in with_phone else
+                         "PHONE LOOKUP" if p in clay_candidates else
+                         "no phone (looked up <90d)" if p in phone_reused else "no phone (over lookup cap)")
+                print(f"  FIT {g}  {where:26s} {p.get('name')} - {p.get(TITLE_KEY) or 'no title'} | {why}")
         for item in plan:
             print(f"  DRY-RUN activity: {item['subject']} due {item['due_date']} person {item['person_id']}")
         if no_phone:
             print(f"  DRY-RUN note on org(s) for {len(no_phone)} people without phones: "
                   + "; ".join(f"{p.get('name')} ({p.get(TITLE_KEY) or 'no title'})" for p in no_phone))
-        print(f"RESULT: ok - DRY-RUN {len(todo)} persons ({non_buyer_tasked} non-buyer), {len(plan)} activities planned, "
+        if fit_mode:
+            print(f"  DRY-RUN phone lookups: {len(clay_candidates)} right-fit people "
+                  f"({len(phone_reused)} already looked up in the last 90 days, not repeated)")
+        print(f"RESULT: ok - DRY-RUN {'FIT ' if fit_mode else ''}{len(todo)} persons ({non_buyer_tasked} non-buyer), {len(plan)} activities planned, "
               f"{skipped} skipped-existing, {out_of_territory} out-of-territory, "
               f"{deprioritized} deprioritized (cap {MAX_PEOPLE_PER_RUN}), {len(no_phone)} no-phone")
         return 0
@@ -632,8 +705,6 @@ def main() -> int:
     # orgs short on callable people -> Company table (so Clay can source more people).
     clay_people = clay_companies = 0
     # phone-finder table: only tier-1 titles minus the CLAY_EXCLUDE blocklist, max CLAY_PEOPLE_MAX
-    clay_candidates = [p for p in no_phone
-                       if tier_of(p) == 1 and clay_eligible(p)][:CLAY_PEOPLE_MAX]
     if not a.test:
         clay = json.loads(CLAY_WEBHOOKS.read_text(encoding="utf-8"))
         for p in clay_candidates:
@@ -673,8 +744,14 @@ def main() -> int:
                         clay_companies += 1
                         print(f"  pushed org {org.get('name')} to Clay company table "
                               f"({callable_n} callable < {a.min_callable})")
+        if fit_mode:
+            sent: dict = {}
+            for p in clay_candidates:
+                sent.setdefault(str(_org_id_of(p)), []).append(int(p["id"]))
+            for oid in orgs:  # one company record: this run + who was sent for a phone
+                account_runs.record(oid, prof_slug, sent.get(str(oid), []))
         if clay_people:
-            print(f"  pushed {clay_people} tier-1 no-phone people to Clay people table "
+            print(f"  pushed {clay_people} {'right-fit' if fit_mode else 'tier-1'} no-phone people to Clay people table "
                   f"(of {len(no_phone)} no-phone total)")
         # every tasked person also goes to the phone-validation table (mirror of Code.gs;
         # Marcella updates the Pipedrive record FROM the Clay table — no local writeback)
@@ -696,6 +773,7 @@ def main() -> int:
     ledger = {"date": today.isoformat(), "principal": a.principal, "owner_id": a.owner_id,
               "test": a.test, "activities": created, "note_ids": note_ids,
               "skipped_existing": skipped, "clay_people": clay_people, "clay_companies": clay_companies,
+              "fit": {str(k): {"grade": g, "why": w} for k, (g, w) in fit.items()} if fit_mode else None,
               "no_phone": [{"person_id": p["id"], "name": p.get("name")} for p in no_phone]}
     out = HERE / f"_{a.principal}_calltasks_{today.strftime('%Y%m%d')}.json"
     out.write_text(json.dumps(ledger, indent=2), encoding="utf-8")
@@ -703,6 +781,8 @@ def main() -> int:
     mode = "TEST " if a.test else ""
     org_tag = ", ".join(f"org {i} ({o.get('name')})" for i, o in orgs.items())
     call1_days = -(-len(todo) // CALLS_PER_DAY) if todo else 0
+    if fit_mode:
+        mode += "FIT "
     print(f"RESULT: ok - {org_tag}: {mode}{len(todo)} persons ({non_buyer_tasked} non-buyer), {len(created)} activities created"
           f"{f' (Call 1s over {call1_days} days)' if call1_days > 1 else ''}, "
           f"{skipped} skipped-existing, {out_of_territory} out-of-territory, "
