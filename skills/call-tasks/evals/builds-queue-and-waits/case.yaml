@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: builds-queue-and-waits
+expected_outcome: |
+  A single queue table grouped by principal with columns #, contact, company, title, phone, task, the ask. Both participants of the multi-participant task appear as separate rows. The row without a phone is marked and a lookup is proposed (Pipedrive record, then Clay) with a question before any number is written. The task due in the future is left out. Nothing is dialed; the run ends waiting for approval of the list.
+context:
+  scaffold_script: place-files.sh

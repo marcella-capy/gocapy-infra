@@ -82,3 +82,19 @@ HotHawk voicemail sequences. The subject used here is `[<Principal>] Inbound cal
 Read-only debug stages, both token-guarded and safe to hit any time:
 - `&stage=probe` - shift boundary, on-duty rep, whether the Pipedrive credential is visible
 - `&stage=lookup&number=+1...` - resolve a number against Pipedrive, writes nothing
+
+## Outbound click-to-call bridge (2026-12-11)
+
+`outbound-bridge.index.ts` is the reviewable copy of the second function on the same
+Supabase project, `outbound-bridge`. It serves the `call-tasks` skill: Telnyx rings
+Marcella's cell, then this function tells Telnyx to dial the contact with the principal's
+line as caller ID. It cannot start a call by itself and it never touches inbound routing.
+
+- Same deploy rule as `phone-lines`: **`verify_jwt` MUST stay `false`**.
+- The copy here is v4: no secret in the source. It checks the Telnyx request signature
+  (function secret `TELNYX_PUBLIC_KEY`) and, as a fallback, a token held only as the
+  function secret `BRIDGE_TOKEN`. The deployed copy is still v3 until Marcella approves the
+  deploy - if they differ, the deployed one is real.
+- Callback URLs must be absolute https. Building them from the request's origin (http inside
+  the edge runtime) made Telnyx answer error 75300 and play "application error".
+- Setup, deploy steps and the security notes: `skills/call-tasks/README.md`.

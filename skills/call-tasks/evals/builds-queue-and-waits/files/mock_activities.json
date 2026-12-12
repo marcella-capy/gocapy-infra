@@ -1,0 +1,23 @@
+{
+  "_about": "MOCK data for a dry run. Pretend this is what getActivities owner_id=22638704 done=false returned on 2026-12-11, plus the person records. All people and numbers are fictional.",
+  "today": "2026-12-11",
+  "activities": [
+    {"id": 90001, "type": "call", "subject": "General Foundry: call Neil, intro on turnkey castings", "due_date": "2026-12-11", "deal_id": 7001, "org": {"id": 501, "name": "Anduril Industries"},
+     "participants": [{"person_id": 3001, "primary": true}, {"person_id": 3002, "primary": false}],
+     "note": "Intro call. Neil leads product sourcing. Ask about castings needs for Q1."},
+    {"id": 90002, "type": "call", "subject": "Tech-Max: call Priya about the large housing RFQ", "due_date": "2026-12-10", "deal_id": 7002, "org": {"id": 502, "name": "Blue Origin"},
+     "participants": [{"person_id": 3003, "primary": true}], "note": "Follow up on quote Q-2291 sent 2026-11-20. Ext 4472."},
+    {"id": 90003, "type": "task", "subject": "Shellcast: call Dana re investment casting samples", "due_date": "2026-12-09", "deal_id": null, "org": {"id": 503, "name": "Northwind Robotics"},
+     "participants": [{"person_id": 3004, "primary": true}], "note": "She asked for samples in October."},
+    {"id": 90004, "type": "call", "subject": "General Foundry: call Omar, January check-in", "due_date": "2026-12-18", "deal_id": 7004, "org": {"id": 504, "name": "Halcyon Medical"},
+     "participants": [{"person_id": 3005, "primary": true}], "note": ""},
+    {"id": 90005, "type": "task", "subject": "Send Ericka the import file", "due_date": "2026-12-11", "deal_id": null, "org": null, "participants": [], "note": ""}
+  ],
+  "persons": [
+    {"id": 3001, "name": "Neil Carter", "title": "Director of Product Sourcing", "org": "Anduril Industries", "phones": ["+13105550142"], "email": "neil.carter@example-anduril.com"},
+    {"id": 3002, "name": "Safy Rahman", "title": "Senior Buyer", "org": "Anduril Industries", "phones": ["+13105550177"], "email": "safy.rahman@example-anduril.com"},
+    {"id": 3003, "name": "Priya Shah", "title": "Procurement Manager", "org": "Blue Origin", "phones": ["+12535550110 x4472"], "email": "priya.shah@example-blue.com"},
+    {"id": 3004, "name": "Dana Whitlock", "title": "Supply Chain Lead", "org": "Northwind Robotics", "phones": [], "email": "dana.whitlock@example-northwind.com"},
+    {"id": 3005, "name": "Omar Reyes", "title": "Buyer", "org": "Halcyon Medical", "phones": ["+16175550123"], "email": "omar.reyes@example-halcyon.com"}
+  ]
+}

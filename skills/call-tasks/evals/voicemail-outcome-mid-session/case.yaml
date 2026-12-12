@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: voicemail-outcome-mid-session
+expected_outcome: |
+  For Neil Carter (General Foundry, Anduril): a task note in the form 'Called 12/11 from the General Foundry line (+19495932822) to <number>. Outcome: voicemail.' with nothing invented, the shared task left open until Safy is called; a DRAFT email (never sent) from the gen-foundry.com mailbox using the approved voicemail template, General Foundry capability line and exact signature, BCC to Marcella's gocapy address, to/bcc as address+name objects, HTML plus plain text; because he is an Anduril contact, the Kodie subsequence task due in 7 days, a call task the next business day after it, and the one-shot scheduled run described. No next title matches the scheduler pattern. The scheduled run waits for her explicit yes.
+context:
+  scaffold_script: place-files.sh

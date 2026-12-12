@@ -1,0 +1,71 @@
+{
+  "_about": "MOCK state of a call session in progress on 2026-12-11 (a Friday). The list below was already approved by Marcella. All people and numbers are fictional.",
+  "today": "2026-12-11",
+  "approved_list": [
+    {
+      "n": 1,
+      "status": "DONE - voicemail logged, draft made, next tasks created",
+      "person": {
+        "id": 3001,
+        "name": "Neil Carter",
+        "title": "Director of Product Sourcing",
+        "email": "neil.carter@example-anduril.com",
+        "phone": "+13105550142"
+      },
+      "company": "Anduril Industries",
+      "principal": "General Foundry",
+      "line": "+19495932822",
+      "task": {
+        "id": 90001,
+        "subject": "General Foundry: call Neil, intro on turnkey castings",
+        "deal_id": 7001,
+        "org_id": 501,
+        "note": "Intro call. Neil leads product sourcing."
+      },
+      "hothawk_thread_id": "thr_mock_neil_001"
+    },
+    {
+      "n": 2,
+      "status": "DONE - no answer logged, next task created",
+      "person": {
+        "id": 3002,
+        "name": "Safy Rahman",
+        "title": "Senior Buyer",
+        "email": "safy.rahman@example-anduril.com",
+        "phone": "+13105550177"
+      },
+      "company": "Anduril Industries",
+      "principal": "General Foundry",
+      "line": "+19495932822",
+      "task": {
+        "id": 90001,
+        "subject": "General Foundry: call Neil, intro on turnkey castings",
+        "deal_id": 7001,
+        "org_id": 501
+      }
+    },
+    {
+      "n": 3,
+      "status": "DIALED - waiting for outcome",
+      "person": {
+        "id": 3003,
+        "name": "Priya Shah",
+        "title": "Procurement Manager",
+        "email": "priya.shah@example-blue.com",
+        "phone": "+12535550110",
+        "extension": "4472"
+      },
+      "company": "Blue Origin",
+      "principal": "Tech-Max",
+      "line": "+19494090384",
+      "task": {
+        "id": 90002,
+        "subject": "Tech-Max: call Priya about the large housing RFQ",
+        "deal_id": 7002,
+        "org_id": 502,
+        "note": "Follow up on quote Q-2291 sent 2026-11-20."
+      },
+      "call_id": "v3:mock-call-0003"
+    }
+  ]
+}
