@@ -15,9 +15,9 @@
 //           (headers telnyx-signature-ed25519 + telnyx-timestamp, checked against
 //            the Supabase function secret TELNYX_PUBLIC_KEY), OR
 //       (b) the function secret BRIDGE_TOKEN is set and ?token= matches it.
-//     (b) exists because Telnyx's docs do not state that TeXML fetches are signed.
-//     The log line below records which headers arrived, so one live call settles it.
-//     Once (a) is seen working, delete the BRIDGE_TOKEN secret and (b) is off.
+//     (b) is a fallback only; leave BRIDGE_TOKEN unset unless signatures break.
+//     2026-12-14: live calls confirmed TeXML fetches ARE signed (see checkSignature
+//     for exactly what is covered).
 //
 // Deploy with verify_jwt = false (Telnyx cannot send Supabase JWTs).
 
@@ -66,22 +66,44 @@ async function publicKey(): Promise<CryptoKey | null> {
   }
 }
 
-// Telnyx signs "<timestamp>|<exact body bytes>". A GET has an empty body.
-async function signatureOk(req: Request, body: string): Promise<boolean> {
+// Telnyx signs "<timestamp>|<payload>".
+//   - POST callbacks: payload = the exact body.
+//   - TeXML GET fetch (confirmed by a live call 2026-12-14): Telnyx appends its own
+//     call parameters (AccountSid, CallSid, From, To, ...) to our URL and signs ONLY
+//     those, url-encoded as received, joined by "&". Our own target/line/name/stage/
+//     token parameters are NOT covered, so the bridge stage additionally requires the
+//     signed From to equal ?line= (see below).
+const OUR_PARAMS = new Set(["target", "line", "name", "stage", "token"]);
+function telnyxQuery(url: URL): string {
+  return url.search.replace(/^\?/, "").split("&")
+    .filter((seg) => seg !== "" && !OUR_PARAMS.has(decodeURIComponent(seg.split("=")[0])))
+    .join("&");
+}
+
+type SigResult = { ok: boolean; matched: string; keyLoaded: boolean; skewOk: boolean };
+async function checkSignature(req: Request, url: URL, body: string): Promise<SigResult> {
   const sig = req.headers.get("telnyx-signature-ed25519") ?? "";
   const ts = req.headers.get("telnyx-timestamp") ?? "";
-  if (!sig || !ts) return false;
-  const age = Math.abs(Date.now() / 1000 - Number(ts));
-  if (!Number.isFinite(age) || age > MAX_SKEW_SECONDS) return false;
   const key = await publicKey();
-  if (!key) return false;
-  try {
-    return await crypto.subtle.verify(
-      { name: "Ed25519" }, key, b64ToBytes(sig), new TextEncoder().encode(`${ts}|${body}`),
-    );
-  } catch (_e) {
-    return false;
+  const res: SigResult = { ok: false, matched: "", keyLoaded: key !== null, skewOk: false };
+  if (!sig || !ts || !key) return res;
+  const age = Math.abs(Date.now() / 1000 - Number(ts));
+  res.skewOk = Number.isFinite(age) && age <= MAX_SKEW_SECONDS;
+  if (!res.skewOk) return res;
+  const candidates: Array<[string, string]> = req.method === "POST"
+    ? [["body", body], ["query", telnyxQuery(url)]]
+    : [["query", telnyxQuery(url)]];
+  let sigBytes: Uint8Array;
+  try { sigBytes = b64ToBytes(sig); } catch (_e) { return res; }
+  for (const [label, payload] of candidates) {
+    try {
+      const good = await crypto.subtle.verify(
+        { name: "Ed25519" }, key, sigBytes, new TextEncoder().encode(`${ts}|${payload}`),
+      );
+      if (good) { res.ok = true; res.matched = label; return res; }
+    } catch (_e) { /* try next */ }
   }
+  return res;
 }
 
 // Constant-time compare so the token cannot be guessed a character at a time.
@@ -96,24 +118,33 @@ Deno.serve(async (req: Request) => {
   const url = new URL(req.url);
   const body = req.method === "POST" ? await req.text() : "";
 
-  const bySignature = await signatureOk(req, body);
-  const given = url.searchParams.get("token") ?? "";
-  const byToken = !bySignature && BRIDGE_TOKEN !== "" && sameString(given, BRIDGE_TOKEN);
-
   const stage = url.searchParams.get("stage") ?? "bridge";
   const target = url.searchParams.get("target") ?? "";
   const line = url.searchParams.get("line") ?? "";
   const name = url.searchParams.get("name") ?? "your contact";
 
-  // Never logs the token, the signature or the key - only whether they were there.
+  const sigCheck = await checkSignature(req, url, body);
+  // The signature does not cover ?line=, so tie it to the signed From: a captured
+  // signature cannot be reused to show a different principal line.
+  const signedFrom = url.searchParams.get("From") ?? "";
+  const fromOk = stage !== "bridge" || sigCheck.matched !== "query" || signedFrom === line;
+  const bySignature = sigCheck.ok && fromOk;
+  const given = url.searchParams.get("token") ?? "";
+  const byToken = !bySignature && BRIDGE_TOKEN !== "" && sameString(given, BRIDGE_TOKEN);
+
+  // Never logs the token, the signature or the key.
   console.log(JSON.stringify({
     stage, target, line, name, method: req.method,
     auth: bySignature ? "signature" : byToken ? "token" : "refused",
+    matched: sigCheck.matched, fromOk,
     hasSignatureHeader: req.headers.has("telnyx-signature-ed25519"),
-    hasTimestampHeader: req.headers.has("telnyx-timestamp"),
+    keyLoaded: sigCheck.keyLoaded, skewOk: sigCheck.skewOk,
   }));
 
   if (!bySignature && !byToken) {
+    // The after-call step can only hang up, so an unverified one just hangs up
+    // quietly instead of making Telnyx play "application error" at the end of a call.
+    if (stage === "after") return xml("<Hangup/>");
     return new Response("forbidden", { status: 403 });
   }
 

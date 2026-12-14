@@ -38,28 +38,25 @@ repo (v4) has no secret in it. It accepts a request when either:
    Supabase function secret `TELNYX_PUBLIC_KEY`; or
 2. the Supabase function secret `BRIDGE_TOKEN` is set and the request's `token` matches it.
 
-Why both: Telnyx's documentation describes the signature scheme but does not say that TeXML
-fetches (this kind of request) are signed. So v4 logs which headers arrive. After the first
-live test call, read the function log:
+**Deployed 2026-12-14 on Marcella's go, signature mode.** `BRIDGE_TOKEN` is NOT set and the
+dial script carries no secret. `TELNYX_PUBLIC_KEY` was saved by Marcella in the Supabase
+dashboard (the key is public; `GET https://api.telnyx.com/v2/public_key` returns it).
 
-- `auth: "signature"` -> signatures work. Delete the `BRIDGE_TOKEN` secret; the dial script
-  then needs no secret at all. This is the target state.
-- `auth: "token"` with no signature headers -> Telnyx does not sign these. Keep the token,
-  but only as the Supabase secret plus `BRIDGE_TOKEN` in the caller's environment.
+What Telnyx signs (found from a live call; Telnyx's docs do not say): for the TeXML GET
+fetch, Telnyx appends its own call parameters (AccountSid, CallSid, From, To, ...) to our
+URL and signs `<timestamp>|<those parameters only, as received>`. Our own
+`target`/`line`/`name` are not covered, so the bridge also requires the signed `From` to
+equal `line`. POST callbacks are checked against the body. Verified on the live function by
+replaying a captured request: genuine -> TeXML; changed line or changed call details -> 403.
 
-**v4 is NOT deployed yet.** Deploy only on Marcella's go. Steps, in order:
+The first deploy (checking `<timestamp>|<empty body>`) refused real calls and Telnyx played
+"application error"; the log line `auth: refused` with `hasSignatureHeader: true` is the
+sign that the signed payload changed. If signatures ever break, the fallback is a NEW random
+`BRIDGE_TOKEN` function secret with the same value in the caller's environment.
 
-1. Copy the public key from the Telnyx portal (Keys & Credentials > Public Key) and save it
-   as function secret `TELNYX_PUBLIC_KEY`.
-2. Create a NEW random `BRIDGE_TOKEN` function secret (not the old value) and put the same
-   value in the caller's environment as `BRIDGE_TOKEN`.
-3. Deploy with `verify_jwt` = **false** (the deploy tool defaults to true, which kills it).
-4. An unsigned request with no token must return 403.
-5. One live call to Marcella's own cell from the General Foundry line.
-6. Read the log and settle the mode as above.
-
-The old token was readable in the deployed source, so treat it as burned: it stops working
-the moment v4 is deployed, and it must not be reused as the new secret.
+Deploy rules: `verify_jwt` = **false** (the deploy tool defaults to true, which kills it);
+afterwards an unsigned request must return 403. The old token was readable in the v3 source:
+it no longer works and must never be reused.
 
 ## Known debt (not changed by this work)
 
