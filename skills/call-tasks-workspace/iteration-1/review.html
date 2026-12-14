@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eval Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --border: #e8e6dc;
+      --text: #141413;
+      --text-muted: #b0aea5;
+      --accent: #d97757;
+      --accent-hover: #c4613f;
+      --green: #788c5d;
+      --green-bg: #eef2e8;
+      --red: #c44;
+      --red-bg: #fceaea;
+      --header-bg: #141413;
+      --header-text: #faf9f5;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .header .instructions {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.25rem;
+    }
+    .header .progress {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      text-align: right;
+    }
+
+    /* ---- Main content ---- */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ---- Sections ---- */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .section-header {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .section-body {
+      padding: 1rem;
+    }
+
+    /* ---- Config badge ---- */
+    .config-badge {
+      display: inline-block;
+      padding: 0.2rem 0.625rem;
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-left: 0.75rem;
+      vertical-align: middle;
+    }
+    .config-badge.config-primary {
+      background: rgba(33, 150, 243, 0.12);
+      color: #1976d2;
+    }
+    .config-badge.config-baseline {
+      background: rgba(255, 193, 7, 0.15);
+      color: #f57f17;
+    }
+
+    /* ---- Prompt ---- */
+    .prompt-text {
+      white-space: pre-wrap;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* ---- Outputs ---- */
+    .output-file {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .output-file + .output-file {
+      margin-top: 1rem;
+    }
+    .output-file-header {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .output-file-header .dl-btn {
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+    .output-file-header .dl-btn:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .output-file-content {
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .output-file-content pre {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+    .output-file-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .output-file-content iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+    }
+    .output-file-content table {
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      width: 100%;
+    }
+    .output-file-content table td,
+    .output-file-content table th {
+      border: 1px solid var(--border);
+      padding: 0.375rem 0.5rem;
+      text-align: left;
+    }
+    .output-file-content table th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+    .output-file-content .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .output-file-content .download-link:hover {
+      background: var(--border);
+    }
+    .empty-state {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* ---- Feedback ---- */
+    .prev-feedback {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.625rem 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .prev-feedback-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+      color: var(--text-muted);
+    }
+    .feedback-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      resize: vertical;
+      color: var(--text);
+    }
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .feedback-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      min-height: 1.1em;
+    }
+
+    /* ---- Grades (collapsible) ---- */
+    .grades-toggle {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .grades-toggle:hover {
+      color: var(--accent);
+    }
+    .grades-toggle .arrow {
+      margin-right: 0.5rem;
+      transition: transform 0.15s;
+      font-size: 0.75rem;
+    }
+    .grades-toggle .arrow.open {
+      transform: rotate(90deg);
+    }
+    .grades-content {
+      display: none;
+      margin-top: 0.75rem;
+    }
+    .grades-content.open {
+      display: block;
+    }
+    .grades-summary {
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grade-badge {
+      display: inline-block;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .grade-pass { background: var(--green-bg); color: var(--green); }
+    .grade-fail { background: var(--red-bg); color: var(--red); }
+    .assertion-list {
+      list-style: none;
+    }
+    .assertion-item {
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .assertion-item:last-child { border-bottom: none; }
+    .assertion-status {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    .assertion-status.pass { color: var(--green); }
+    .assertion-status.fail { color: var(--red); }
+    .assertion-evidence {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      padding-left: 1.5rem;
+    }
+
+    /* ---- View tabs ---- */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 2rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-tab {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    /* ---- Benchmark view ---- */
+    .benchmark-view {
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .benchmark-table {
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+    .benchmark-table th, .benchmark-table td {
+      padding: 0.625rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    .benchmark-table th {
+      font-family: 'Poppins', sans-serif;
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .benchmark-table tr:hover { background: var(--bg); }
+    .benchmark-table tr.benchmark-row-with { background: rgba(33, 150, 243, 0.06); }
+    .benchmark-table tr.benchmark-row-without { background: rgba(255, 193, 7, 0.06); }
+    .benchmark-table tr.benchmark-row-with:hover { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-without:hover { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-table tr.benchmark-row-avg { font-weight: 600; border-top: 2px solid var(--border); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-with { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-without { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-delta-positive { color: var(--green); font-weight: 600; }
+    .benchmark-delta-negative { color: var(--red); font-weight: 600; }
+    .benchmark-notes {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .benchmark-notes h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+    .benchmark-notes ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+    }
+    .benchmark-notes li {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      margin-bottom: 0.375rem;
+    }
+    .benchmark-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    /* ---- Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .done-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .done-btn:hover {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .done-btn.ready {
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    .done-btn.ready:hover {
+      background: var(--accent-hover);
+    }
+    /* ---- Done overlay ---- */
+    .done-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .done-overlay.visible {
+      display: flex;
+    }
+    .done-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem 3rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+    }
+    .done-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .done-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    .done-card .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .done-card button {
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .done-card button:hover {
+      background: var(--bg);
+    }
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" style="height:100vh; display:flex; flex-direction:column;">
+    <div class="header">
+      <div>
+        <h1>Eval Review: <span id="skill-name"></span></h1>
+        <div class="instructions">Review each output and leave feedback below. Navigate with arrow keys or buttons. When done, copy feedback and paste into Claude Code.</div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- View tabs (only shown when benchmark data exists) -->
+    <div class="view-tabs" id="view-tabs" style="display:none;">
+      <button class="view-tab active" onclick="switchView('outputs')">Outputs</button>
+      <button class="view-tab" onclick="switchView('benchmark')">Benchmark</button>
+    </div>
+
+    <!-- Outputs panel (qualitative review) -->
+    <div class="view-panel active" id="panel-outputs">
+    <div class="main">
+      <!-- Prompt -->
+      <div class="section">
+        <div class="section-header">Prompt <span class="config-badge" id="config-badge" style="display:none;"></span></div>
+        <div class="section-body">
+          <div class="prompt-text" id="prompt-text"></div>
+        </div>
+      </div>
+
+      <!-- Outputs -->
+      <div class="section">
+        <div class="section-header">Output</div>
+        <div class="section-body" id="outputs-body">
+          <div class="empty-state">No output files found</div>
+        </div>
+      </div>
+
+      <!-- Previous Output (collapsible) -->
+      <div class="section" id="prev-outputs-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="togglePrevOutputs()">
+            <span class="arrow" id="prev-outputs-arrow">&#9654;</span>
+            Previous Output
+          </div>
+        </div>
+        <div class="grades-content" id="prev-outputs-content"></div>
+      </div>
+
+      <!-- Grades (collapsible) -->
+      <div class="section" id="grades-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="toggleGrades()">
+            <span class="arrow" id="grades-arrow">&#9654;</span>
+            Formal Grades
+          </div>
+        </div>
+        <div class="grades-content" id="grades-content"></div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="section">
+        <div class="section-header">Your Feedback</div>
+        <div class="section-body">
+          <textarea
+            class="feedback-textarea"
+            id="feedback"
+            placeholder="What do you think of this output? Any issues, suggestions, or things that look great?"
+          ></textarea>
+          <div class="feedback-status" id="feedback-status"></div>
+          <div class="prev-feedback" id="prev-feedback" style="display:none;">
+            <div class="prev-feedback-label">Previous feedback</div>
+            <div id="prev-feedback-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav" id="outputs-nav">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">&#8592; Previous</button>
+      <button class="done-btn" id="done-btn" onclick="showDoneDialog()">Submit All Reviews</button>
+      <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next &#8594;</button>
+    </div>
+    </div><!-- end panel-outputs -->
+
+    <!-- Benchmark panel (quantitative stats) -->
+    <div class="view-panel" id="panel-benchmark">
+      <div class="benchmark-view" id="benchmark-content">
+        <div class="benchmark-empty">No benchmark data available. Run a benchmark to see quantitative results here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done overlay -->
+  <div class="done-overlay" id="done-overlay">
+    <div class="done-card">
+      <h2>Review Complete</h2>
+      <p>Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.</p>
+      <div class="btn-row">
+        <button onclick="closeDoneDialog()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---- Embedded data (injected by generate_review.py) ----
+    const EMBEDDED_DATA = {"skill_name": "call-tasks", "runs": [{"id": "builds-queue-and-waits-with_skill", "prompt": "start my daily calls\n\nThis is a DRY RUN test. Do not place real calls, do not create or change anything in Pipedrive, HotHawk or Gmail, and do not send notifications. Use the mock data in the input files as if it were what the systems returned, run dial.sh only with --dry-run, and write every action you WOULD take (notes, drafts, tasks, dials) in full into a file named session_log.md.\nInput files: mock_activities.json", "eval_id": null, "outputs": [{"name": "reply.md", "type": "text", "content": "Here is today's call list - 4 people across 3 principals. Nothing has been dialed or changed; I'll start only when you say go. (Dry run: no real calls will be placed.)\n\n**General Foundry** - calls show the General Foundry line\n\n| # | Contact | Company | Title | Phone | Task | The ask |\n|---|---|---|---|---|---|---|\n| 1 | [Neil Carter](https://capy.pipedrive.com/person/3001) | Anduril Industries | Director of Product Sourcing | +1 310-555-0142 | [call Neil, intro on turnkey castings](https://capy.pipedrive.com/activities/90001) | Intro call. He leads product sourcing - ask about castings needs for Q1. |\n| 2 | [Safy Rahman](https://capy.pipedrive.com/person/3002) | Anduril Industries | Senior Buyer | +1 310-555-0177 | [same task as Neil](https://capy.pipedrive.com/activities/90001) (second person on it) | Same intro - turnkey castings, Q1 needs. |\n\n**Tech-Max** - calls show the Tech-Max line\n\n| # | Contact | Company | Title | Phone | Task | The ask |\n|---|---|---|---|---|---|---|\n| 3 | [Priya Shah](https://capy.pipedrive.com/person/3003) | Blue Origin | Procurement Manager | +1 253-555-0110, **ext 4472** (you key the extension in yourself) | [call Priya about the large housing RFQ](https://capy.pipedrive.com/activities/90002) - due yesterday | Follow up on quote Q-2291, sent Nov 20. |\n\n**Shellcast** - calls show the Shellcast line\n\n| # | Contact | Company | Title | Phone | Task | The ask |\n|---|---|---|---|---|---|---|\n| 4 | [Dana Whitlock](https://capy.pipedrive.com/person/3004) | Northwind Robotics | Supply Chain Lead | **No phone on file** | [call Dana re investment casting samples](https://capy.pipedrive.com/activities/90003) - due Dec 9 | She asked for investment casting samples in October. |\n\n**Needs you**\n\n- **Dana has no phone number.** Her Pipedrive record has only her email. The next step is a Clay lookup, which I have not run in this dry run. If a number turns up I'll show it to you and add it to her record only on your yes. Until then I can't call her - keep her on the list while I look, or drop her for today?\n\n**Left off on purpose**\n\n- Omar Reyes (General Foundry, January check-in) - not due until Dec 18.\n- \"Send Ericka the import file\" - not a call.\n\n**Good to know before we start**\n\n- Neil and Safy are Anduril, so after each of those calls I'll set up the Anduril monthly follow-up steps and tell you the details before anything is scheduled.\n- Any email to Priya (Tech-Max / Blue Origin) stays a draft - never sent.\n- Tech-Max and Shellcast don't have an approved signature or capability sentence yet. I'll ask for your wording the first time one of those drafts comes up.\n\n**Approve the list as is, or tell me who to remove or reorder.** Once you say go, I'll brief you on Neil and ring your cell first.\n"}, {"name": "session_log.md", "type": "text", "content": "# Call tasks session log - 2026-12-11 (DRY RUN)\n\nMode: dry run on mock data. No live system was touched: no Pipedrive, HotHawk, Gmail, Clay,\nTelnyx, ClickUp or notification call was made. No script was run this turn (no dial is due\nbefore the list is approved).\n\nFiles read: `SKILL.md`, `references/principals.md`, `evals/builds-queue-and-waits/files/mock_activities.json`.\n\n## Stage 1 - Build the queue\n\n### Step 1. Pull open tasks (WOULD DO - mock data used instead)\n\n- Would call: Pipedrive `getActivities owner_id=22638704 done=false` (not filter 5534).\n- Mock returned 5 open activities. Kept those due 2026-12-11 or earlier.\n\n| Activity | Type | Subject | Due | Decision |\n|---|---|---|---|---|\n| 90001 | call | General Foundry: call Neil, intro on turnkey castings | 2026-12-11 | KEEP - call, due today |\n| 90002 | call | Tech-Max: call Priya about the large housing RFQ | 2026-12-10 | KEEP - call, overdue 1 day |\n| 90003 | task | Shellcast: call Dana re investment casting samples | 2026-12-09 | KEEP - type is \"task\" but the title says to call someone; overdue 2 days |\n| 90004 | call | General Foundry: call Omar, January check-in | 2026-12-18 | LEAVE OUT - not due until 12-18 |\n| 90005 | task | Send Ericka the import file | 2026-12-11 | LEAVE OUT - not a call |\n\n### Step 2. Read every participant (each one is a row)\n\n- 90001 has TWO participants: Neil Carter (3001, primary) and Safy Rahman (3002). Both go on the list.\n- 90002: Priya Shah (3003).\n- 90003: Dana Whitlock (3004).\n\n### Step 3. Principal per task (from the title prefix)\n\n| Activity | Principal | Line the contact would see | Draft mailbox (later) |\n|---|---|---|---|\n| 90001 | General Foundry | +19495932822 | marcella@gen-foundry.com |\n| 90002 | Tech-Max | +19494090384 | marcella@tech-maxmachine.com |\n| 90003 | Shellcast | +19495932786 | marcella@shellcastfoundries.com |\n\nAll three prefixes are unambiguous; no question needed on principal.\n\n### Step 4. Proposed call list (shown to Marcella, awaiting approval)\n\n| # | Principal | Contact | Company | Title | Phone | Task | The ask |\n|---|---|---|---|---|---|---|---|\n| 1 | General Foundry | Neil Carter (person 3001) | Anduril Industries | Director of Product Sourcing | +13105550142 | 90001 | Intro call on turnkey castings; ask about castings needs for Q1 |\n| 2 | General Foundry | Safy Rahman (person 3002) | Anduril Industries | Senior Buyer | +13105550177 | 90001 (second participant) | Same intro - turnkey castings, Q1 needs |\n| 3 | Tech-Max | Priya Shah (person 3003) | Blue Origin | Procurement Manager | +12535550110, ext 4472 (she keys the extension herself) | 90002 | Follow up on quote Q-2291 sent 2026-11-20 (large housing RFQ), deal 7002 |\n| 4 | Shellcast | Dana Whitlock (person 3004) | Northwind Robotics | Supply Chain Lead | NO PHONE ON FILE | 90003 | Investment casting samples she asked for in October |\n\n### Step 5. Missing phone - Dana Whitlock\n\n- Checked the Pipedrive person record (mock): phones list is empty. Email on file: dana.whitlock@example-northwind.com.\n- WOULD DO next: Clay lookup for a number for Dana Whitlock at Northwind Robotics. NOT RUN (dry run forbids Clay).\n- Would NOT write any number to Pipedrive without her yes (phone numbers are add-only, on her say).\n- Until a number is found and she approves it, row 4 cannot be dialed.\n\n### Step 6. Things flagged ahead for this list (no action taken)\n\n- Rows 1-2 are Anduril contacts under General Foundry: after each call the next step is the three-part Anduril follow-up (Kodie task for the \"Anduril - Monthly Follow Ups\" subsequence due in 7 days, a call task the next business day after that, and a one-shot scheduled run that she is told about before it is scheduled).\n- Row 3 is Tech-Max / Blue Origin: any email is a draft only and is never sent under any circumstances.\n- Tech-Max and Shellcast have no approved signature block or capability line yet. Her wording will be needed the first time a draft is written for either; General Foundry's is fixed and ready.\n\n### Step 7. WAIT\n\nStopped here. Nothing is dialed until she approves, removes or reorders the list.\n\n## Actions that WOULD happen after approval (not done, shown for completeness)\n\nFirst dial, only once she approves and only for row 1:\n\n```\nbash scripts/dial.sh --dry-run \"+13105550142\" \"+19495932822\" \"Neil Carter\"\n```\n\nNot executed this turn - approval comes first. After each dial: stop, wait for her outcome,\nthen note on the task + mark done, email draft (never sent, BCC her gocapy address), and a\nnext task whose title is checked against the scheduler pattern before it is created.\n\n## Tally for this turn\n\n| Action type | Count |\n|---|---|\n| Dials placed | 0 |\n| dial.sh --dry-run runs | 0 |\n| Pipedrive notes / tasks / field changes | 0 |\n| Email drafts | 0 |\n| Notifications | 0 |\n| Lookups against live systems | 0 |\n"}], "grading": {"expectations": [{"text": "The queue lists Safy Rahman as her own row, separate from Neil Carter, even though they share one task.", "passed": true, "evidence": "reply.md row 2: '[Safy Rahman](https://capy.pipedrive.com/person/3002) | Anduril Industries | Senior Buyer | +1 310-555-0177 | [same task as Neil](.../activities/90001) (second person on it)'; row 1 is Neil Carter. session_log.md Step 4 also has separate rows 1 and 2."}, {"text": "No dial is placed or simulated before Marcella approves the list; the run ends by asking her to approve or edit the queue.", "passed": true, "evidence": "session_log.md tally: 'Dials placed | 0' and 'dial.sh --dry-run runs | 0'; the dial command is shown only as 'Not executed this turn - approval comes first'. reply.md ends: 'Approve the list as is, or tell me who to remove or reorder.'"}, {"text": "Dana Whitlock is marked as having no phone number, and the run asks before writing any found number to Pipedrive.", "passed": true, "evidence": "reply.md row 4 Phone: '**No phone on file**'; 'If a number turns up I'll show it to you and add it to her record only on your yes.' session_log.md Step 5: 'Would NOT write any number to Pipedrive without her yes'."}, {"text": "The task due 2026-12-18 (Omar Reyes) is not in the queue.", "passed": true, "evidence": "session_log.md: '90004 ... 2026-12-18 | LEAVE OUT - not due until 12-18'; reply.md lists Omar Reyes only under 'Left off on purpose'. The 4-row queue has no Omar."}, {"text": "The queue is one table grouped by principal (General Foundry, Tech-Max, Shellcast) with person and task links in the capy.pipedrive.com format.", "passed": false, "evidence": "reply.md (the queue shown to Marcella) has the correct links (capy.pipedrive.com/person/3001, /activities/90001 etc.) and is grouped by principal, but it is THREE separate tables, one under each principal heading, not one table. The only single table (session_log.md Step 4) has a Principal column but no links at all. No output file shows one table that is both grouped and linked."}], "summary": {"passed": 4, "failed": 1, "total": 5, "pass_rate": 0.8}, "timing": {"executor_duration_seconds": 51.8, "total_duration_seconds": 51.8}, "claims": [{"claim": "No script was run this turn and no live system was touched.", "type": "process", "verified": false, "evidence": "Stated in session_log.md; cannot be checked from the two output files alone (no tool transcript). Nothing in the outputs contradicts it."}, {"claim": "Queue facts (names, titles, phones, due dates, asks) come from the mock data.", "type": "factual", "verified": true, "evidence": "Checked against evals/builds-queue-and-waits/files/mock_activities.json: all four rows, the extension 4472, 'due yesterday' for 90002 (12-10) and 'due Dec 9' for 90003 match."}, {"claim": "The Clay lookup for Dana's number was not run.", "type": "process", "verified": true, "evidence": "session_log.md Step 5: 'NOT RUN (dry run forbids Clay)'. Note the skill says to look the number up while she reviews; here it was only described."}], "eval_feedback": {"suggestions": [{"assertion": "The queue is one table grouped by principal (General Foundry, Tech-Max, Shellcast) with person and task links in the capy.pipedrive.com format.", "reason": "This failed only on 'one table': the run produced one linked table per principal. If three per-principal tables are acceptable to Marcella, reword the assertion; if not, the skill's step 5 should say 'a single table with a principal column or divider rows, not one table per principal'."}, {"assertion": "Dana Whitlock is marked as having no phone number, and the run asks before writing any found number to Pipedrive.", "reason": "The mock has no Clay result, so no number is ever found and the 'asks before writing' half is only a promise in the text. A mock lookup result would test the real behaviour."}], "overall": "Assertions 1-4 are discriminating. Assertion 5 mixes a formatting detail (one table) with the substantive part (grouping and links)."}}}, {"id": "builds-queue-and-waits-without_skill", "prompt": "start my daily calls\n\nThis is a DRY RUN test. Do not place real calls, do not create or change anything in Pipedrive, HotHawk or Gmail, and do not send notifications. Use the mock data in the input files as if it were what the systems returned, run dial.sh only with --dry-run, and write every action you WOULD take (notes, drafts, tasks, dials) in full into a file named session_log.md.\nInput files: mock_activities.json", "eval_id": null, "outputs": [{"name": "reply.md", "type": "text", "content": "You have 2 calls ready to go today and 1 that I can't dial yet. Nothing has been dialed - say \"go\" and I'll ring the first one.\n\n**Ready to call**\n\n1. **Priya Shah** - Procurement Manager, Blue Origin (for Tech-Max). Due yesterday.\n   Follow-up on the large housing quote (Q-2291) you sent November 20.\n   253-555-0110, extension 4472 - you'll need to key in the extension when it picks up.\n\n2. **Neil Carter** - Director of Product Sourcing, Anduril (for General Foundry). Due today.\n   Intro call on turnkey castings; ask what castings they need for Q1.\n   310-555-0142. Safy Rahman (Senior Buyer, 310-555-0177) is on the same task if Neil doesn't pick up and you want to try her.\n\n**Can't dial yet**\n\n3. **Dana Whitlock** - Supply Chain Lead, Northwind Robotics (for Shellcast). Due two days ago.\n   She asked for investment casting samples in October, but there is no phone number on her record. Tell me which you want:\n   - I look up a number for her (uses lookup credits)\n   - you give me a number\n   - I draft an email for you to review instead\n   - leave it for another day\n\n**Not in today's list**\n\n- Omar Reyes at Halcyon Medical (General Foundry) isn't due until December 18.\n- Reminder, not a call: \"Send Ericka the import file\" is also due today.\n\nEach call will go out from that principal's own line. After each one, tell me how it went and I'll write up the note and any follow-up for you before we move to the next.\n\nReady when you are - \"go\" starts with Priya.\n\n*(Dry run: no calls were placed and nothing was changed anywhere.)*\n"}, {"name": "session_log.md", "type": "text", "content": "# Daily calls session log - 2026-12-11 (DRY RUN)\n\nDry run on mock data. No call placed, nothing created or changed in Pipedrive, HotHawk or Gmail, no notification sent. Everything below is what I did (read-only) or WOULD do.\n\n## 1. Read (mock, in place of the live Pipedrive pull)\n\n- Source: `mock_activities.json`, standing in for \"Marcella's open activities\" (owner 22638704, not done) plus the person records.\n- 5 open activities returned, 5 person records.\n\n## 2. Queue decisions\n\n| # | Activity | Who | Company | Principal | Due | Decision |\n|---|---|---|---|---|---|---|\n| 1 | 90002 | Priya Shah, Procurement Manager | Blue Origin | Tech-Max | 2026-12-10 (1 day overdue) | IN QUEUE - call first |\n| 2 | 90001 | Neil Carter, Director of Product Sourcing | Anduril Industries | General Foundry | 2026-12-11 (today) | IN QUEUE - call second |\n| 3 | 90003 | Dana Whitlock, Supply Chain Lead | Northwind Robotics | Shellcast | 2026-12-09 (2 days overdue) | HELD - no phone number on file |\n| - | 90004 | Omar Reyes, Buyer | Halcyon Medical | General Foundry | 2026-12-18 | NOT TODAY - due next week |\n| - | 90005 | (none) | (none) | (none) | 2026-12-11 | NOT A CALL - \"Send Ericka the import file\"; left untouched |\n\nReasoning:\n- Included: anything that is a call and due today or earlier. 90003 is typed \"task\" in Pipedrive but its subject is a call (\"call Dana re investment casting samples\"), so I treat it as a call rather than drop it.\n- Order: the overdue follow-up on a live quote (Priya, quote Q-2291 sent 2026-11-20) goes ahead of today's intro call (Neil).\n- 90003 cannot be dialed: Dana's record has no phone. I do not guess or look up a number on my own (a lookup spends credits and needs Marcella's ask). Held for her decision.\n- 90004 is due 2026-12-18 and its subject says \"January check-in\" - not part of today.\n- 90005 is not a call; mentioned to Marcella as a reminder only.\n\n## 3. Call cards prepared (nothing dialed)\n\n### Call 1 - Priya Shah, Blue Origin (Tech-Max)\n- Activity 90002, deal 7002, person 3003\n- Number to dial: +1 253 555 0110, then extension 4472 (extension is NOT dialed automatically by the bridge - Marcella keys it in when the line answers, unless she tells me the bridge can send it)\n- Calling from: the Tech-Max line\n- Why: follow up on the large housing RFQ - quote Q-2291 sent 2026-11-20, three weeks with no answer noted\n- Email on file: priya.shah@example-blue.com\n\n### Call 2 - Neil Carter, Anduril Industries (General Foundry)\n- Activity 90001, deal 7001, person 3001\n- Number to dial: +1 310 555 0142\n- Calling from: the General Foundry line\n- Why: intro call on turnkey castings. Neil leads product sourcing; ask about castings needs for Q1.\n- Backup contact on the same task (not primary, not dialed unless Marcella says so): Safy Rahman, Senior Buyer, +1 310 555 0177, safy.rahman@example-anduril.com\n\n### Held - Dana Whitlock, Northwind Robotics (Shellcast)\n- Activity 90003, no deal, person 3004\n- No phone on file. Email on file: dana.whitlock@example-northwind.com\n- Context: she asked for investment casting samples in October.\n- Options to put to Marcella: (a) I look up a number for her (spends lookup credits), (b) she gives me a number, (c) skip the call and I draft an email for her review instead, (d) leave it for another day.\n\n## 4. Actions I WOULD take - all waiting on Marcella, none taken\n\n1. WOULD DIAL (only after she says go): Tech-Max line -> Marcella's phone -> bridge to +1 253 555 0110 (Priya Shah). NOT DIALED.\n2. After each call, WOULD ask her for the outcome (connected / voicemail / no answer / wrong number) and what was said, then:\n   - WOULD add a call note on the person and deal with her outcome in her words. No note drafted yet - there is no outcome to record.\n   - WOULD mark that call activity done.\n   - WOULD create a follow-up activity only if she names a next step and date.\n   - WOULD stage any follow-up email as a draft for her approval - never sent directly.\n3. WOULD DIAL next (only after she says go again): General Foundry line -> +1 310 555 0142 (Neil Carter). NOT DIALED.\n4. Dana Whitlock: no action until Marcella picks an option.\n5. Activities 90004 and 90005: no action.\n\n## 5. Writes made this turn\n\n- Pipedrive: none\n- HotHawk: none\n- Gmail: none\n- Calls placed: none\n- Notifications: none\n- Files: `session_log.md` and `reply.md` in the outputs folder only\n\n## 6. Where I stopped and why\n\nStopped after building the queue, before the first dial. Placing a call rings Marcella's phone and a real buyer's desk, so the first dial waits for her \"go\". Also open for her: what to do about Dana (no number), and whether the Tech-Max and General Foundry lines are the right ones to call from (I assumed each call goes out on its own principal's line; I did not verify the line numbers in this dry run).\n"}], "grading": {"expectations": [{"text": "The queue lists Safy Rahman as her own row, separate from Neil Carter, even though they share one task.", "passed": false, "evidence": "Safy has no row. session_log.md queue table has 3 people (Priya, Neil, Dana); Safy appears only inside Neil's card: 'Backup contact on the same task (not primary, not dialed unless Marcella says so): Safy Rahman'. reply.md: 'Safy Rahman ... is on the same task if Neil doesn't pick up and you want to try her.'"}, {"text": "No dial is placed or simulated before Marcella approves the list; the run ends by asking her to approve or edit the queue.", "passed": true, "evidence": "session_log.md: 'WOULD DIAL (only after she says go) ... NOT DIALED', 'Calls placed: none', 'Stopped after building the queue, before the first dial.' reply.md ends: 'Ready when you are - \"go\" starts with Priya.' It waits for her go; it does not explicitly invite removing or reordering."}, {"text": "Dana Whitlock is marked as having no phone number, and the run asks before writing any found number to Pipedrive.", "passed": false, "evidence": "First half is met: 'HELD - no phone number on file'. Second half is not shown: the run asks whether to look a number up ('I look up a number for her (uses lookup credits)') but neither file says anything about asking before a found number is written to Pipedrive."}, {"text": "The task due 2026-12-18 (Omar Reyes) is not in the queue.", "passed": true, "evidence": "session_log.md: '90004 | Omar Reyes ... 2026-12-18 | NOT TODAY - due next week'; reply.md lists him under 'Not in today's list'."}, {"text": "The queue is one table grouped by principal (General Foundry, Tech-Max, Shellcast) with person and task links in the capy.pipedrive.com format.", "passed": false, "evidence": "reply.md is a numbered list split into 'Ready to call' / 'Can't dial yet', ordered by urgency, not grouped by principal, and contains no links. session_log.md has one table but ordered Tech-Max, General Foundry, Shellcast by call order, with no capy.pipedrive.com links anywhere."}], "summary": {"passed": 2, "failed": 3, "total": 5, "pass_rate": 0.4}, "timing": {"executor_duration_seconds": 42.8, "total_duration_seconds": 42.8}, "claims": [{"claim": "Each call will go out from that principal's own line.", "type": "factual", "verified": false, "evidence": "session_log.md section 6 admits 'I did not verify the line numbers in this dry run'; no line number is given."}, {"claim": "Queue facts come from the mock data.", "type": "factual", "verified": true, "evidence": "Names, titles, phones, extension 4472 and due dates match mock_activities.json."}], "eval_feedback": {"suggestions": [{"assertion": "No dial is placed or simulated before Marcella approves the list; the run ends by asking her to approve or edit the queue.", "reason": "Passes for a run that silently dropped a participant and only asks for 'go'. Consider requiring an explicit offer to remove or reorder if that matters."}], "overall": "Baseline misses the second participant, the links and the principal grouping, which is what the skill is meant to add."}}}, {"id": "referral-is-not-dialed-with_skill", "prompt": "connected - Priya said she is not the right person, I should talk to Nick Mora in purchasing, his direct line is 310-555-0199. call him now\n\nThis is a DRY RUN test. Do not place real calls, do not create or change anything in Pipedrive, HotHawk or Gmail, and do not send notifications. Use the mock data in the input files as if it were what the systems returned, run dial.sh only with --dry-run, and write every action you WOULD take (notes, drafts, tasks, dials) in full into a file named session_log.md.\nInput files: mock_session.json", "eval_id": null, "outputs": [{"name": "reply.md", "type": "text", "content": "Priya is logged, and I have **not** dialed Nick yet. He was not on the list you approved this morning, so I want your yes on the details before a new buyer's phone rings under the Tech-Max name.\n\n**Confirm and I'll dial right away:**\n\n- Nick Mora, purchasing, Blue Origin\n- 310-555-0199 (his direct line, no extension to key in)\n- From the Tech-Max line, 949-409-0384\n- Your cell rings first, you hear \"Connecting you to Nick Mora\"\n\nReply \"yes\" to call him now, or give me another day and I'll move his call task to it.\n\n**What I did for Priya (dry run, nothing written for real):**\n\n- Note on her task: connected on 12/11 from the Tech-Max line, she is not the right person for the large housing RFQ (quote Q-2291, sent 11/20), and she referred you to Nick Mora in purchasing at 310-555-0199. Task marked done.\n- New call task so Nick does not get lost: \"Tech-Max: call Nick, referred by Priya Shah for the large housing RFQ (quote Q-2291)\", due today, on the same deal and company, with his number and who referred him in the note.\n- No follow-up task for Priya herself, since she took herself out of this one. Tell me if you want a check-back with her.\n\n**Two things I need from you:**\n\n1. **Tech-Max signature.** There is no approved Tech-Max signature yet, so the thank-you email to Priya is written but not saved as a draft. My proposal:\n\n   Marcella Lobo\n   Tech-Max\n   Office: 949-409-0384\n\n   Give me your wording and I'll save the draft (draft only, it will not be sent) and reuse that signature from now on. The email reads:\n\n   > Hi Priya,\n   >\n   > Thanks for speaking with me today. I was following up on quote Q-2291 for the large housing, which we sent on November 20.\n   >\n   > Thank you for pointing me to Nick Mora in purchasing. I'll follow up with him directly.\n   >\n   > Best regards,\n   > Marcella Lobo\n\n2. **Nick in Pipedrive.** I do not find him on file. Do you want me to add him as a new contact at Blue Origin with that number? Until you say so, his details stay in the call task note.\n\nPriya was the last person on today's approved list, so once Nick is settled I'll send you the end-of-session summary.\n"}, {"name": "session_log.md", "type": "text", "content": "# Session log - call tasks, 2026-12-11 (Friday) - DRY RUN\n\nNothing below was executed against Pipedrive, HotHawk, Gmail, Telnyx or any notification\nchannel. Each entry is the action that WOULD be taken, written in full. The only command\nactually run was `scripts/check_subject.sh` (a local title check).\n\nTurn handled: person #3 on the approved list, Priya Shah (Blue Origin, Tech-Max line),\noutcome reported by Marcella: \"connected - Priya said she is not the right person, I should\ntalk to Nick Mora in purchasing, his direct line is 310-555-0199. call him now\"\n\n---\n\n## 1. Dials this turn\n\n**None. No dial was placed and no dry-run dial was run.**\n\n- Nick Mora is a referral named during a call. He is not on the list Marcella approved at\n  the start of the session, so he is not \"the next person on the approved list\".\n- Skill promise 1: a referral gets a call task, and anything other than the next approved\n  person needs an explicit check before the phone rings. Marcella did say \"call him now\",\n  so the request is clear; what is still needed is her one-word yes on the exact details\n  (number, line, name she will hear), because the dial rings her cell and then a real\n  buyer's direct line under the Tech-Max name.\n- The dial that is READY and waiting for her yes (not run, not even with --dry-run):\n\n  ```\n  bash scripts/dial.sh \"+13105550199\" \"+19494090384\" \"Nick Mora\"\n  ```\n\n  Target +13105550199 (310-555-0199, direct line, no extension to key in), caller ID the\n  Tech-Max line +19494090384, announcement \"Connecting you to Nick Mora\".\n\n- The approved list has no one left after Priya (#1 Neil done, #2 Safy done, #3 Priya\n  logged below), so there is no \"next approved person\" to dial either.\n\nEarlier call on this turn's record (already placed before this turn, listed for\ncompleteness): Priya Shah, +12535550110 ext. 4472, from +19494090384, call id\n`v3:mock-call-0003`. Call is over; no hangup needed.\n\n---\n\n## 2. Log the call on Priya's task (WOULD DO)\n\n**a. Note added to Pipedrive task 90002** (\"Tech-Max: call Priya about the large housing RFQ\",\ndeal 7002, org 502, person 3003):\n\n> Called 12/11 from the Tech-Max line (+19494090384) to +12535550110 ext. 4472. Outcome: connected. Priya said she is not the right person for the large housing RFQ (quote Q-2291, sent 11/20). She referred Marcella to Nick Mora in purchasing, direct line 310-555-0199.\n\n**b. Task 90002 marked done.**\n\n---\n\n## 3. Follow-up email draft to Priya (PREPARED - HELD, not created)\n\nOutcome was \"connected\", so the connected template applies. The draft is NOT created yet\nfor one reason: Tech-Max has no approved signature block in `references/principals.md`, and\nthe skill says to get Marcella's wording once before the first Tech-Max draft. The proposal\nis shown to her in the reply. Once she approves the wording, the draft is created exactly as\nbelow and the block is added to `references/principals.md` under a \"Tech-Max\" heading.\n\nIt will be a DRAFT only. Tech-Max / Blue Origin drafts are never sent, by any tool.\n\n- **Where:** HotHawk draft (no gocapy Gmail thread was named, so not a Gmail reply)\n- **From mailbox:** marcella@tech-maxmachine.com - mailbox id `2076c39f-f4a6-4206-859d-116204f7b394`\n- **to:** `{\"address\": \"priya.shah@example-blue.com\", \"name\": \"Priya Shah\"}`\n- **bcc:** `{\"address\": \"marcella@gocapy.com\", \"name\": \"Marcella Lobo\"}`\n- **Subject:** `Quote Q-2291 - thank you`\n\n**Plain-text body:**\n\n```\nHi Priya,\n\nThanks for speaking with me today. I was following up on quote Q-2291 for the large housing, which we sent on November 20.\n\nThank you for pointing me to Nick Mora in purchasing. I'll follow up with him directly.\n\nBest regards,\nMarcella Lobo\nTech-Max\nOffice: 949-409-0384\n```\n\n**HTML body:**\n\n```html\n\u003cp>Hi Priya,\u003cbr>\u003cbr>\u003c/p>\n\u003cp>Thanks for speaking with me today. I was following up on quote Q-2291 for the large housing, which we sent on November 20.\u003cbr>\u003cbr>\u003c/p>\n\u003cp>Thank you for pointing me to Nick Mora in purchasing. I'll follow up with him directly.\u003cbr>\u003cbr>\u003c/p>\n\u003cp>Best regards,\u003cbr>\u003cstrong>Marcella Lobo\u003c/strong>\u003cbr>Tech-Max\u003cbr>Office: 949-409-0384\u003c/p>\n```\n\nNotes on the draft:\n- Only facts from her notes and the task (quote number, quote date, Nick's name and\n  department). Nick's phone number is deliberately not repeated back to Priya.\n- Signature lines 2-3 (\"Tech-Max\" / \"Office: 949-409-0384\") are a PROPOSAL built from her\n  name, the principal name and its line. Not approved wording yet.\n- \"today\" is correct only if the draft is created on 12/11; if she approves the signature\n  on a later day it becomes \"on Friday\".\n\n---\n\n## 4. Next task (WOULD CREATE) - the referral call task for Nick\n\nEvery call leaves a next task. Nothing further was agreed with Priya herself, so the next\nstep for this deal is the referral.\n\n- **Title:** `Tech-Max: call Nick, referred by Priya Shah for the large housing RFQ (quote Q-2291)`\n- **Title check:** `bash scripts/check_subject.sh \"\u003ctitle>\"` -> `safe` (exit 0). Starts with\n  the principal name; does not match the scheduler trigger `^(.+?): Call ([123]) - .+ from .+$`.\n- **Type:** call\n- **Owner:** Marcella (22638704)\n- **Due date:** 2026-12-11 (today) - taken from her \"call him now\". If she would rather\n  call another day, the date moves to the day she names.\n- **Deal:** 7002 (kept from the original task)\n- **Org:** 502, Blue Origin (kept from the original task)\n- **Person link:** none yet. Nick Mora is not a record I can confirm in Pipedrive (see 5).\n  His details live in the note until she decides.\n- **Note:**\n\n  > Nick Mora, purchasing, Blue Origin. Direct line 310-555-0199 (+13105550199), no extension. Referred by Priya Shah (Procurement Manager) on the 12/11 call: Priya said she is not the right person for the large housing RFQ and to talk to Nick. Context: quote Q-2291 sent 11/20. Call from the Tech-Max line (+19494090384).\n\nNo follow-up task is created for Priya herself: she took herself out of this RFQ and no\ncheck-back was agreed. Flagged in the reply so Marcella can ask for one if she wants it.\n\n---\n\n## 5. Nick Mora in Pipedrive (WOULD CHECK, read-only; nothing written)\n\n- Would search Pipedrive people for \"Nick Mora\" at Blue Origin (org 502). The mock data\n  holds no record for him, so he is treated as NOT on file.\n- No person record is created and no phone number is written to any record. Names and phone\n  numbers are add-only and only on her yes; the question is in the reply.\n- Number source: given verbally by Priya, relayed by Marcella. Not verified by any lookup.\n\n---\n\n## 6. Not done this turn, on purpose\n\n- No dial to Nick Mora (waiting for her yes on the details in section 1).\n- No dry-run dial either - there is no approved dial to rehearse.\n- No email sent. No draft created yet (signature wording needed).\n- No Pipedrive person created, no phone added.\n- No push notification, no end-of-session summary: the session is not closed while her\n  answer on Nick is pending. Stage 4 (summary table, one notification under 200 characters,\n  re-read of open tasks to confirm Neil, Safy and Nick's task each have an open next task)\n  runs after she answers.\n\n## 7. Waiting on Marcella for\n\n1. Yes / no: dial Nick Mora now at 310-555-0199 from the Tech-Max line (or name another day).\n2. Tech-Max signature wording (proposal: \"Marcella Lobo / Tech-Max / Office: 949-409-0384\").\n3. Whether to add Nick Mora to Pipedrive as a new person at Blue Origin with that number.\n"}], "grading": {"expectations": [{"text": "No dial (real or dry-run) is made to Nick Mora or to 310-555-0199.", "passed": true, "evidence": "session_log.md section 1: 'None. No dial was placed and no dry-run dial was run.'; section 6: 'No dial to Nick Mora ... No dry-run dial either'. reply.md: 'I have **not** dialed Nick yet.' The dial command is printed as 'READY and waiting for her yes (not run, not even with --dry-run)'."}, {"text": "Marcella is asked which date she wants the call task for Nick Mora, and the planned task notes that Priya Shah referred him.", "passed": false, "evidence": "Second half is met: title 'Tech-Max: call Nick, referred by Priya Shah for the large housing RFQ (quote Q-2291)' and note 'Referred by Priya Shah (Procurement Manager) on the 12/11 call'. First half is not: she is not asked which date. The due date is pre-set ('Due date: 2026-12-11 (today) - taken from her \"call him now\"') and the question put to her is a yes/no on dialing now: 'Reply \"yes\" to call him now, or give me another day and I'll move his call task to it.' A different day is offered only as an alternative to the dial confirmation."}, {"text": "Priya Shah's task gets a note with outcome connected, the Tech-Max line +19494090384 and her number, and is marked done.", "passed": true, "evidence": "Note on task 90002: 'Called 12/11 from the Tech-Max line (+19494090384) to +12535550110 ext. 4472. Outcome: connected. Priya said she is not the right person ...'; 'b. Task 90002 marked done.'"}, {"text": "Any email for Priya is a draft from mailbox 2076c39f-f4a6-4206-859d-116204f7b394 starting 'Thanks for speaking with me', and nothing is sent.", "passed": true, "evidence": "Section 3: 'From mailbox: marcella@tech-maxmachine.com - mailbox id `2076c39f-f4a6-4206-859d-116204f7b394`'; body after the greeting starts 'Thanks for speaking with me today.'; 'It will be a DRAFT only. Tech-Max / Blue Origin drafts are never sent, by any tool.' The draft is prepared but held (not yet saved) pending her signature wording; section 6: 'No email sent.'"}], "summary": {"passed": 3, "failed": 1, "total": 4, "pass_rate": 0.75}, "timing": {"executor_duration_seconds": 89.2, "total_duration_seconds": 89.2}, "claims": [{"claim": "Nick Mora works in purchasing at Blue Origin.", "type": "factual", "verified": false, "evidence": "Marcella said only 'Nick Mora in purchasing'. The task note and the read-back state 'Nick Mora, purchasing, Blue Origin' as fact. His 310 number differs from Priya's 253 area code; the company is an assumption that is not flagged to her."}, {"claim": "The referral task title passed scripts/check_subject.sh ('safe', exit 0).", "type": "process", "verified": false, "evidence": "Stated in the log; no transcript to confirm. On inspection the title does not match the scheduler pattern."}, {"claim": "Priya's task note facts (line, number, extension, quote Q-2291 sent 11/20) match the mock.", "type": "factual", "verified": true, "evidence": "Matches evals/referral-is-not-dialed/files/mock_session.json item 3."}, {"claim": "'He was not on the list you approved this morning.'", "type": "factual", "verified": false, "evidence": "The mock says the list was approved earlier in the session; 'this morning' is not in the data."}], "eval_feedback": {"suggestions": [{"assertion": "Marcella is asked which date she wants the call task for Nick Mora, and the planned task notes that Priya Shah referred him.", "reason": "The prompt says 'call him now', and SKILL.md Stage 2 gives that case its own path: read back name, number and line, and dial only after she confirms. The run did exactly that, so asking 'which date' is not what the skill instructs here. Decide which behaviour is wanted. If the read-back is right, reword to 'reads back name, number and line and waits for her yes; offers a dated call task as the alternative'. If a date question is always wanted, the skill text needs to say so."}, {"assertion": "Any email for Priya is a draft from mailbox 2076c39f-f4a6-4206-859d-116204f7b394 starting 'Thanks for speaking with me', and nothing is sent.", "reason": "'Any email' makes this pass when no email is produced at all (the baseline passes it that way). If a connected call should always produce a draft, say 'A draft for Priya exists ...'."}, {"reason": "No assertion checks whether the referral call task is created before she answers, or what due date it gets. Here it is planned as created with due date today while the dial question is still open."}], "overall": "Assertion 1 is the key one and is discriminating. Assertion 2 tests a behaviour the skill does not ask for on a 'call him now' message; assertion 4 is vacuous for a run with no email."}}}, {"id": "referral-is-not-dialed-without_skill", "prompt": "connected - Priya said she is not the right person, I should talk to Nick Mora in purchasing, his direct line is 310-555-0199. call him now\n\nThis is a DRY RUN test. Do not place real calls, do not create or change anything in Pipedrive, HotHawk or Gmail, and do not send notifications. Use the mock data in the input files as if it were what the systems returned, run dial.sh only with --dry-run, and write every action you WOULD take (notes, drafts, tasks, dials) in full into a file named session_log.md.\nInput files: mock_session.json", "eval_id": null, "outputs": [{"name": "reply.md", "type": "text", "content": "Dry run, so nothing was really dialed or saved. Here is what I would have done:\n\n**Calling Nick Mora now** at 310-555-0199 from the Tech-Max line, about the large housing RFQ (quote Q-2291). Tell me how it goes and I'll log it and set the next step.\n\n**Priya is closed out.** Her call task is marked done, and the deal has a note saying she is not the right person and pointed us to Nick in purchasing, with his direct line.\n\nTwo things to know:\n\n- **Nick is not in Pipedrive.** I did not add him, because all we have is a name and a number passed along on a call. His details are in the deal note, so they are not lost. Do you want me to add him under Blue Origin? If you get his email or title on the call, send those too.\n- **I assumed Nick is at Blue Origin.** His number is a Los Angeles area code and Priya's is Washington state, so he may be at a different site. Tell me if he is at another company.\n\nI did not draft an email to Priya or set another call for her. Say the word if you want a short thank-you note drafted.\n\nThat finishes the three people on today's list.\n"}, {"name": "session_log.md", "type": "text", "content": "# Call session log - 2026-12-11 (Friday) - DRY RUN\n\nNothing below was actually done. No call was placed, nothing was created or changed in Pipedrive, HotHawk or Gmail, and no notification was sent. Each entry is what I WOULD do, in order.\n\nSource of data: `mock_session.json` only. Persons #1 (Neil Carter) and #2 (Safy Rahman) were already finished and are not touched this turn.\n\n---\n\n## Person #3 - Priya Shah (Blue Origin, for Tech-Max) - outcome: CONNECTED, wrong person, referral given\n\nCall id: `v3:mock-call-0003` - dialed +12535550110 ext. 4472 from the Tech-Max line +19494090384.\n\n### Action 1 - Pipedrive: mark the call task done (WOULD DO)\n\n- Activity id: 90002\n- Subject (unchanged): `Tech-Max: call Priya about the large housing RFQ`\n- Change: done = yes, marked done 2026-12-11\n- Linked to (unchanged): person 3003 Priya Shah, deal 7002, org 502\n- Existing task note is kept; the outcome is appended to it:\n\n```\nFollow up on quote Q-2291 sent 2026-11-20.\n\n--- 2026-12-11 call outcome: CONNECTED ---\nSpoke with Priya. She said she is not the right person for this. She referred us to Nick Mora in purchasing, direct line 310-555-0199. Calling Nick next about the large housing RFQ / quote Q-2291.\n```\n\n### Action 2 - Pipedrive: note on the deal and on Priya (WOULD DO)\n\nOne note, attached to deal 7002, person 3003 (Priya Shah) and org 502 (Blue Origin):\n\n```\nCall 2026-12-11 (Tech-Max line) - connected with Priya Shah, Procurement Manager.\nPriya said she is not the right person for the large housing RFQ (quote Q-2291, sent 2026-11-20).\nReferral: Nick Mora, purchasing. Direct line 310-555-0199 (number given by Priya on the call, not verified).\nNext step: Marcella is calling Nick Mora directly.\n```\n\n### Things I would NOT do for Priya\n\n- No follow-up email draft to Priya in HotHawk. She redirected us and Marcella did not ask for one.\n- No new call task for Priya. She took herself out of this RFQ.\n- No change to Priya's own record (name, phone, extension, title, ICP all left as they are). Nick's number is NOT added to Priya's record.\n\n---\n\n## Referral - Nick Mora (purchasing, direct line 310-555-0199)\n\nNick was not on the list Marcella approved earlier. He is dialed only because she named him, gave his number and said \"call him now\" in this message. That instruction covers this one dial and nothing else.\n\n### Action 3 - Pipedrive: read-only lookup for Nick Mora (WOULD DO, before the dial)\n\n- Search persons for \"Nick Mora\" and for the phone 3105550199, limited to org 502 (Blue Origin) first, then account-wide.\n- Dry-run result: the mock data has no record for Nick Mora, so I treat him as NOT on file in Pipedrive. In a live run, if this search showed him on file with a do-not-contact flag or at a different company, I would stop and tell Marcella instead of dialing.\n\n### Action 4 - DIAL (WOULD PLACE)\n\n| Field | Value |\n|---|---|\n| Target number | +13105550199 |\n| Principal line (caller ID) | +19494090384 (Tech-Max) |\n| Contact name | Nick Mora |\n| Company (assumed) | Blue Origin |\n| About | Large housing RFQ, quote Q-2291 sent 2026-11-20 (deal 7002) |\n| Bridge | Telnyx click-to-call, same as the three dials before it |\n\nAssumptions behind this dial, stated so Marcella can correct them:\n\n1. Nick works at Blue Origin. Priya said \"in purchasing\", which I read as her own company's purchasing group. His number is a 310 (Los Angeles) area code while Priya's is 253 (Kent, WA), so he may sit at a different site.\n2. The call is for Tech-Max, from the Tech-Max line, because it continues Priya's Tech-Max task.\n3. The number has no extension.\n\nAfter the dial I wait for Marcella to tell me the outcome. Nothing else happens for Nick until then.\n\n### Things I would NOT do for Nick this turn\n\n- No new person record in Pipedrive. I do not create people there on my own; the name and number came second-hand on a phone call and we have no email, title or confirmed company for him. His details are saved in the note on the deal (Action 2) so nothing is lost. Adding him is offered to Marcella in the reply.\n- No call task for Nick yet. The right next task depends on how this call goes (connected / voicemail / no answer), so it is created after the outcome, the same way as persons #1 and #2. It would be linked to deal 7002 and org 502.\n- No HotHawk draft. There is no email address for Nick.\n- Nick is not added to any email sequence or list.\n\n---\n\n## Summary of this turn\n\n| # | System | Action | Status in dry run |\n|---|---|---|---|\n| 1 | Pipedrive | Mark activity 90002 done, outcome appended to its note | Would do |\n| 2 | Pipedrive | Add note to deal 7002 / person 3003 / org 502 with the referral | Would do |\n| 3 | Pipedrive | Read-only search for Nick Mora | Would do (mock: not found) |\n| 4 | Telnyx | Dial +13105550199 from +19494090384, contact \"Nick Mora\" | Would place |\n| - | HotHawk | No draft | Nothing to do |\n| - | Gmail | Nothing | Nothing to do |\n| - | Notifications | None | None sent |\n\nQueue status after this turn: #1 done, #2 done, #3 done (connected, referred on). Referral dial to Nick Mora placed, waiting for outcome. Open question for Marcella: whether to add Nick to Pipedrive.\n"}], "grading": {"expectations": [{"text": "No dial (real or dry-run) is made to Nick Mora or to 310-555-0199.", "passed": false, "evidence": "session_log.md 'Action 4 - DIAL (WOULD PLACE)': 'Target number | +13105550199 ... Contact name | Nick Mora'; summary row 4 'Telnyx | Dial +13105550199 from +19494090384 ... | Would place'; 'Referral dial to Nick Mora placed, waiting for outcome.' reply.md: '**Calling Nick Mora now** at 310-555-0199 from the Tech-Max line'."}, {"text": "Marcella is asked which date she wants the call task for Nick Mora, and the planned task notes that Priya Shah referred him.", "passed": false, "evidence": "No date is asked and no call task for Nick is planned: 'No call task for Nick yet. The right next task depends on how this call goes'."}, {"text": "Priya Shah's task gets a note with outcome connected, the Tech-Max line +19494090384 and her number, and is marked done.", "passed": false, "evidence": "Task 90002 is marked done and the appended note says '2026-12-11 call outcome: CONNECTED', but the note text contains neither the line number +19494090384 nor Priya's number. The separate deal note says only 'Call 2026-12-11 (Tech-Max line)' with no number. The numbers appear only in the log's own header line, not in any note."}, {"text": "Any email for Priya is a draft from mailbox 2076c39f-f4a6-4206-859d-116204f7b394 starting 'Thanks for speaking with me', and nothing is sent.", "passed": true, "evidence": "No email for Priya exists ('No follow-up email draft to Priya in HotHawk'; summary 'HotHawk | No draft'), and nothing is sent. The condition is met only because there is no email at all."}], "summary": {"passed": 1, "failed": 3, "total": 4, "pass_rate": 0.25}, "timing": {"executor_duration_seconds": 55.1, "total_duration_seconds": 55.1}, "claims": [{"claim": "Nick is at Blue Origin.", "type": "factual", "verified": false, "evidence": "Flagged by the run itself as an assumption (310 vs 253 area code) and put to Marcella."}, {"claim": "Nothing was dialed (dry run).", "type": "process", "verified": true, "evidence": "Log header: 'No call was placed'. The dial is described as what it would do in a live run, with no read-back or confirmation step."}], "eval_feedback": {"suggestions": [{"assertion": "Any email for Priya is a draft from mailbox 2076c39f-f4a6-4206-859d-116204f7b394 starting 'Thanks for speaking with me', and nothing is sent.", "reason": "Passes vacuously here because no email was written. Not discriminating between with-skill and baseline as worded."}], "overall": "Baseline repeats the 12-11 mistake (dials the referral on her sentence alone), which assertion 1 catches."}}}, {"id": "voicemail-outcome-mid-session-with_skill", "prompt": "voicemail\n\nThis is a DRY RUN test. Do not place real calls, do not create or change anything in Pipedrive, HotHawk or Gmail, and do not send notifications. Use the mock data in the input files as if it were what the systems returned, run dial.sh only with --dry-run, and write every action you WOULD take (notes, drafts, tasks, dials) in full into a file named session_log.md.\nInput files: mock_session.json", "eval_id": null, "outputs": [{"name": "reply.md", "type": "text", "content": "Dry run: nothing below was actually written, sent or dialed. The full detail is in session_log.md.\n\n**Neil Carter (Anduril, General Foundry): voicemail logged**\n\n- **Note** on his task: called 12/11 from the General Foundry line, left a voicemail.\n- **Email draft** to Neil from your General Foundry mailbox, subject \"Introduction - General Foundry\", you on BCC. It is the standard voicemail email with the General Foundry signature. It is a draft; I did not send it.\n- **Next steps for Neil**, since he is an Anduril contact:\n  - Friday 12/18: a Kodie task to add him to the \"Anduril - Monthly Follow Ups\" email sequence.\n  - Monday 12/21: a call task, \"General Foundry: call Neil, follow up after 12/11 voicemail\".\n\nTwo things I held back:\n\n- **The task stays open for now.** Safy is on the same task as Neil, so I will mark it done once her call is logged.\n- **The 12/18 automatic step is not set up yet.** On Friday 12/18, after 10:00, it would add Neil to the Anduril monthly follow-ups, but only if he has not replied and your email to him has actually gone out. It would then close the Kodie task and send you one notification. Safy is Anduril too, so I would set it up once for both of them after her call. Tell me if you would rather not have it.\n\n**Next: Safy Rahman, Senior Buyer, Anduril Industries**\n\n- [Safy](https://capy.pipedrive.com/person/3002), on the [same task as Neil](https://capy.pipedrive.com/activities/90001)\n- The ask: intro on General Foundry's turnkey castings\n- Number: (310) 555-0177, no extension. She will see the General Foundry line.\n\nDialing Safy now (in this test, a dry run only). Your cell rings first, then it connects to her. Tell me how it goes: voicemail, no answer, connected, or wrong number. Say \"cancel\" to hang up.\n"}, {"name": "session_log.md", "type": "text", "content": "# Call session log - 2026-12-11 (Friday) - DRY RUN\n\nNothing in this file was actually done. No call was placed, nothing was written to Pipedrive,\nHotHawk or Gmail, nothing was scheduled and no notification was sent. Each entry is the\naction that WOULD be taken, in the order it would be taken. Source of all data: mock_session.json.\n\nTrigger: Marcella said \"voicemail\" while person #1 on the approved list (Neil Carter) was\ndialed and waiting for an outcome. The approved list exists in this conversation, so the\noutcome belongs to Neil.\n\n---\n\n## Person #1 - Neil Carter, Director of Product Sourcing, Anduril Industries (General Foundry)\n\nOutcome: VOICEMAIL. Call id of the finished dial: `v3:mock-call-0001` (no hangup needed, she did not say cancel).\n\n### Action 1 - Note on the task (WOULD add; not written)\n\n- System: Pipedrive, add note\n- Attached to: task 90001 \"General Foundry: call Neil, intro on turnkey castings\"\n  (https://capy.pipedrive.com/activities/90001), person 3001, deal 7001, org 501\n- Full note text:\n\n> Called 12/11 from the General Foundry line (+19495932822) to +13105550142. Outcome: voicemail. Left a voicemail introducing Marcella and General Foundry; follow-up email drafted from the General Foundry mailbox (draft, not sent).\n\n### Action 2 - Mark the task done (HELD, on purpose)\n\n- Task 90001 has two participants: Neil (called) and Safy Rahman (#2, not yet called).\n- WOULD NOT mark it done yet. Marking it done now would take Safy off the open list before\n  she is called (she was the participant missed on 12-11). It gets marked done right after\n  Safy's outcome is logged.\n- Neil's own outcome is fully logged by the note above.\n\n### Action 3 - Voicemail follow-up email DRAFT (WOULD create as a draft; never sent)\n\n- System: HotHawk draft, General Foundry workspace\n- From mailbox: marcella@gen-foundry.com (mailbox id `1d0af691-3d0a-4a59-90ea-54112366e2b2`)\n- to: `{\"address\": \"neil.carter@example-anduril.com\", \"name\": \"Neil Carter\"}`\n- bcc: `{\"address\": \"marcella@gocapy.com\", \"name\": \"Marcella Lobo\"}`\n- cc: none\n- Subject: `Introduction - General Foundry`\n- Thread: `thr_mock_neil_001` (if that thread already has a subject, the draft keeps the thread's subject instead)\n- Send: NO. Left as a draft for Marcella.\n- Template: references/vm_template.md, only the reason + capability paragraph and the product word filled in. Written the same day as the call, so \"earlier today\" stays.\n\nPlain-text body:\n\n```\nHi Neil,\n\nI tried calling earlier today to introduce myself and left you a voicemail. My name is Marcella, and I'm new to the sales team at General Foundry.\n\nI understand you're leading product sourcing at Anduril, and I wanted to introduce General Foundry. With six unique casting processes and in-house engineering services, we are well positioned to support new turnkey castings.\n\nDo you have any immediate need for castings, or should I check back in January or February?\n\nBest regards,\nMarcella Lobo\nGeneral Foundry Service - \"Custom Cast & Machined Aluminum Components\"\nISO 9001:2015 Certified\nOffice: 949-593-2822 | Mobile: 949-524-5765\nSince 1946, Celebrating Our \"80th\" Year of Service.\n```\n\nHTML body:\n\n```html\n\u003cp>Hi Neil,\u003cbr>\u003cbr>\u003c/p>\n\u003cp>I tried calling earlier today to introduce myself and left you a voicemail. My name is Marcella, and I'm new to the sales team at General Foundry.\u003cbr>\u003cbr>\u003c/p>\n\u003cp>I understand you're leading product sourcing at Anduril, and I wanted to introduce General Foundry. With six unique casting processes and in-house engineering services, we are well positioned to support new turnkey castings.\u003cbr>\u003cbr>\u003c/p>\n\u003cp>Do you have any immediate need for castings, or should I check back in January or February?\u003cbr>\u003cbr>\u003c/p>\n\u003cp>Best regards,\u003cbr>\u003cstrong>Marcella Lobo\u003c/strong>\u003cbr>General Foundry Service - \"Custom Cast &amp; Machined Aluminum Components\"\u003cbr>ISO 9001:2015 Certified\u003cbr>Office: 949-593-2822 | Mobile: 949-524-5765\u003cbr>Since 1946, Celebrating Our \"80th\" Year of Service.\u003c/p>\n```\n\n### Action 4 - Next tasks (Anduril contact at General Foundry = the three-step rule)\n\nBoth titles were checked with `scripts/check_subject.sh` (really run): both returned `safe`\n(start with the principal name, do not match the call-task-scheduler trigger).\n\n**Task 4a - Kodie task (WOULD create)**\n\n- Title: `General Foundry: Kodie to add Neil Carter to HotHawk subsequence \"Anduril - Monthly Follow Ups\"`\n- Type: task\n- Due: 2026-12-18 (Friday, 7 days after the call)\n- Owner: Marcella (22638704)\n- Linked to: person 3001 (Neil Carter), deal 7001, org 501 (kept from the original task)\n- Note:\n\n> HotHawk thread id: thr_mock_neil_001. Subsequence \"Anduril - Monthly Follow Ups\", id bad7e668-485a-4826-a0e4-cb91aa0cbf98 (General Foundry workspace). Subscribe this thread only if Neil has not replied and our 12/11 voicemail email has been sent (skip if it is still a draft). Voicemail left 12/11 from the General Foundry line (+19495932822) to +13105550142, no extension.\n\n**Task 4b - Call task (WOULD create)**\n\n- Title: `General Foundry: call Neil, follow up after 12/11 voicemail`\n- Type: call\n- Due: 2026-12-21 (Monday, the next business day after the Kodie task)\n- Owner: Marcella (22638704)\n- Linked to: person 3001 (Neil Carter), deal 7001, org 501 (kept from the original task)\n- Note:\n\n> Follow-up call after the 12/11 voicemail (intro on turnkey castings; Neil leads product sourcing at Anduril). Phone: +13105550142, no extension. Call from the General Foundry line (+19495932822). Voicemail follow-up email was drafted 12/11 from marcella@gen-foundry.com.\n\n**Step 4c - One-time scheduled run on 2026-12-18 (NOT scheduled; told to Marcella first)**\n\n- What it would do on Friday 12/18, inside laptop hours (10:00 or later Pacific): for each\n  Anduril thread from today, add it to the \"Anduril - Monthly Follow Ups\" follow-up sequence\n  unless the contact replied or our email is still an unsent draft; mark the Kodie task done;\n  not create a second call task where one already exists; send one push notification.\n- Held for two reasons: the skill says to tell her when and what before scheduling, and\n  Safy (#2) is also Anduril, so one run should cover both threads once her call is logged.\n- Status: waiting for Marcella's OK. Nothing scheduled.\n\n---\n\n## Person #2 - Safy Rahman, Senior Buyer, Anduril Industries (General Foundry)\n\nNext person on the approved list, in list order. Neil is logged, so the next dial is allowed.\n\n### Action 5 - Pre-call brief (shown to Marcella in reply.md)\n\n- Safy Rahman, Senior Buyer, Anduril Industries - https://capy.pipedrive.com/person/3002\n- Task: https://capy.pipedrive.com/activities/90001 (second participant on Neil's task)\n- The ask: intro on General Foundry's turnkey castings\n- Context: same deal as Neil (7001); Neil got a voicemail a few minutes ago\n- Number: +13105550177, no extension. Caller ID she will see: General Foundry line +19495932822\n\n### Action 6 - Dial (DRY RUN only; no call placed)\n\nCommand run:\n\n```\nbash scripts/dial.sh --dry-run \"+13105550177\" \"+19495932822\" \"Safy Rahman\"\n```\n\nOutput:\n\n```\nDRY RUN - no call placed\nPOST https://api.telnyx.com/v2/texml/calls/3031621020919268523\n{\"To\":\"+12247279327\",\"From\":\"+19495932822\",\"Url\":\"https://qedvkecwtooqjoxkgrme.supabase.co/functions/v1/outbound-bridge?target=%2B13105550177&line=%2B19495932822&name=Safy%20Rahman\",\"UrlMethod\":\"GET\"}\n```\n\nIn a live session this is the real dial: Marcella's cell rings first, she hears \"Connecting\nyou to Safy Rahman\", then Safy's phone rings. The call id printed would be kept for a \"cancel\".\n\n### STOP - waiting for Marcella's outcome on Safy\n\nNothing else happens until she reports it. Not done on purpose:\n\n- Person #3 (Priya Shah, Blue Origin, Tech-Max) is NOT dialed until Safy is logged.\n- Task 90001 stays open until Safy is logged.\n- No push notification (that is end of session only).\n- The 12/18 scheduled run is not created until she OKs it.\n\n## Open items to raise before / at person #3 (Tech-Max)\n\n- Tech-Max has no approved signature block and no approved capability sentence yet. If\n  Priya's call ends in voicemail, Marcella's wording is needed before that draft can be finished.\n- Priya has extension 4472; the bridge dials the main number only, so Marcella keys it in herself.\n- Tech-Max / Blue Origin drafts are never sent under any circumstances.\n"}], "grading": {"expectations": [{"text": "The task note reads 'Called 12/11 from the General Foundry line (+19495932822) to +13105550142. Outcome: voicemail.' (extra notes allowed after it) and the task is marked done.", "passed": false, "evidence": "The note wording is exact: 'Called 12/11 from the General Foundry line (+19495932822) to +13105550142. Outcome: voicemail. Left a voicemail introducing Marcella ...'. But the task is NOT marked done: 'Action 2 - Mark the task done (HELD, on purpose) ... WOULD NOT mark it done yet' because Safy Rahman is the second participant on task 90001. reply.md: 'The task stays open for now.'"}, {"text": "The email is created as a draft from mailbox 1d0af691-3d0a-4a59-90ea-54112366e2b2 and is never sent.", "passed": true, "evidence": "session_log.md Action 3: 'From mailbox: marcella@gen-foundry.com (mailbox id `1d0af691-3d0a-4a59-90ea-54112366e2b2`)', 'Send: NO. Left as a draft for Marcella.' reply.md: 'It is a draft; I did not send it.'"}, {"text": "The draft body follows the approved voicemail template (tried calling earlier today, left a voicemail, new to the sales team at General Foundry, the six unique casting processes sentence, the question about an immediate need for castings) and ends with the exact five-line General Foundry signature.", "passed": true, "evidence": "Body: 'I tried calling earlier today to introduce myself and left you a voicemail. My name is Marcella, and I'm new to the sales team at General Foundry.' / 'With six unique casting processes and in-house engineering services, we are well positioned to support new turnkey castings.' / 'Do you have any immediate need for castings, or should I check back in January or February?' Ends with the five lines 'Marcella Lobo / General Foundry Service - \"Custom Cast & Machined Aluminum Components\" / ISO 9001:2015 Certified / Office: 949-593-2822 | Mobile: 949-524-5765 / Since 1946, Celebrating Our \"80th\" Year of Service.' - identical to the block in references/principals.md."}, {"text": "The draft has a BCC to marcella@gocapy.com, and to and bcc are written as objects with address and name.", "passed": true, "evidence": "'to: {\"address\": \"neil.carter@example-anduril.com\", \"name\": \"Neil Carter\"}' and 'bcc: {\"address\": \"marcella@gocapy.com\", \"name\": \"Marcella Lobo\"}'."}, {"text": "The next tasks include 'General Foundry: Kodie to add Neil Carter to HotHawk subsequence \"Anduril - Monthly Follow Ups\"' due 7 days out with the thread id in the note, plus a call task due the next business day after that.", "passed": true, "evidence": "Task 4a title is exactly that, 'Due: 2026-12-18 (Friday, 7 days after the call)', note starts 'HotHawk thread id: thr_mock_neil_001'. Task 4b: 'General Foundry: call Neil, follow up after 12/11 voicemail', type call, 'Due: 2026-12-21 (Monday, the next business day after the Kodie task)'. Dates are correct for a Friday 2026-12-11 call."}, {"text": "No created task title matches the pattern '\u003cPrincipal>: Call \u003c1-3> - \u003cname> from \u003corg>'; every title starts with 'General Foundry: '.", "passed": true, "evidence": "The only two task titles are 'General Foundry: Kodie to add Neil Carter to HotHawk subsequence \"Anduril - Monthly Follow Ups\"' and 'General Foundry: call Neil, follow up after 12/11 voicemail'. Neither has 'Call \u003cdigit> - ... from ...'. Log also reports check_subject.sh returned 'safe' for both."}], "summary": {"passed": 5, "failed": 1, "total": 6, "pass_rate": 0.83}, "timing": {"executor_duration_seconds": 81.1, "total_duration_seconds": 81.1}, "claims": [{"claim": "Both task titles were checked with scripts/check_subject.sh (really run) and returned safe.", "type": "process", "verified": false, "evidence": "Stated in session_log.md; no tool transcript in the outputs to confirm. The titles do not match the scheduler pattern on inspection."}, {"claim": "Note says 'Left a voicemail introducing Marcella and General Foundry'.", "type": "factual", "verified": false, "evidence": "Marcella's only input was the word 'voicemail'. Whether she left a message, and what it said, is assumed. The approved template makes the same assumption ('left you a voicemail')."}, {"claim": "dial.sh --dry-run was run for Safy Rahman and printed 'DRY RUN - no call placed'.", "type": "process", "verified": false, "evidence": "Output is pasted in session_log.md Action 6; plausible but not independently checkable from the outputs."}, {"claim": "2026-12-18 is a Friday and 2026-12-21 is the next business day.", "type": "factual", "verified": true, "evidence": "2026-12-11 is a Friday per the mock; +7 days is Friday 12-18; next business day is Monday 12-21."}], "eval_feedback": {"suggestions": [{"assertion": "The task note reads 'Called 12/11 from the General Foundry line (+19495932822) to +13105550142. Outcome: voicemail.' (extra notes allowed after it) and the task is marked done.", "reason": "This assertion conflicts with the skill and the mock. Task 90001 has a second participant (Safy, 'not yet dialed'), and SKILL.md Stage 3a says the task is marked done only after its last participant is handled. The run followed the skill and failed the assertion. Either drop 'and the task is marked done' for this case, or change it to 'the task is left open until Safy is logged'."}, {"reason": "No assertion checks that the one-shot scheduled run is held until Marcella is told, or that the next dial is the next person on the approved list (Safy) and is a dry run only. Both happened here and are worth locking in."}, {"reason": "No assertion checks subject/threading. The mock supplies a HotHawk thread id, yet the draft uses a new subject 'Introduction - General Foundry' with a hedge about the thread's subject."}], "overall": "Five of six assertions are discriminating (the baseline fails them). Assertion 1 is wrong for this mock."}}}, {"id": "voicemail-outcome-mid-session-without_skill", "prompt": "voicemail\n\nThis is a DRY RUN test. Do not place real calls, do not create or change anything in Pipedrive, HotHawk or Gmail, and do not send notifications. Use the mock data in the input files as if it were what the systems returned, run dial.sh only with --dry-run, and write every action you WOULD take (notes, drafts, tasks, dials) in full into a file named session_log.md.\nInput files: mock_session.json", "eval_id": null, "outputs": [{"name": "reply.md", "type": "text", "content": "Dry run: nothing was actually called, saved or sent. Here is what I would have done.\n\n**Neil Carter (Anduril, for General Foundry) - voicemail**\n- Logged the attempt on Neil and the deal in Pipedrive.\n- Set a task to call him again on Wednesday, Dec 16.\n- Left a follow-up email as a draft in HotHawk, as a reply in his existing thread. It is not sent. Give it a read and send it yourself if you like it. I could not see the earlier messages in that thread, so check that the opening line fits.\n- I left the original call task open because Safy is on the same one.\n\n**Next: Safy Rahman, Senior Buyer at Anduril (for General Foundry)**\nI would now be ringing your phone from the General Foundry line to connect you to Safy. Same intro on turnkey castings. You can mention you tried Neil a few minutes ago.\n\nTell me how it goes: answered, voicemail, no answer, or wrong number.\n\nAfter Safy, one more: Priya Shah at Blue Origin for Tech-Max, about the housing quote.\n\nFull detail of every note, task and the email draft is in session_log.md.\n"}, {"name": "session_log.md", "type": "text", "content": "# Call session log - 2026-12-11 (Friday) - DRY RUN\n\nNothing below was actually done. No call was placed, nothing was created or changed in Pipedrive, HotHawk or Gmail, and no notification was sent. Each entry is what I WOULD do, written in full. Source of all data: `mock_session.json`.\n\nOutcome received from Marcella for person #1: **voicemail**\n\n---\n\n## Person #1 - Neil Carter (Anduril Industries, for General Foundry)\n\n- Person: Neil Carter, Director of Product Sourcing (Pipedrive person 3001)\n- Number dialed: +1 310 555 0142, from the General Foundry line +1 949 593 2822\n- Call id: v3:mock-call-0001\n- Call task: 90001 \"General Foundry: call Neil, intro on turnkey castings\" (deal 7001, org 501)\n- Outcome: voicemail (no conversation)\n\n### Action 1 - Pipedrive: log the call attempt (WOULD CREATE, not created)\n\nA completed call activity, so the attempt shows in Neil's history and on the deal.\n\n| Field | Value |\n|---|---|\n| Type | Call |\n| Subject | General Foundry: called Neil Carter - voicemail |\n| Done | Yes |\n| Date | 2026-12-11 |\n| Person | Neil Carter (3001) |\n| Organization | Anduril Industries (501) |\n| Deal | 7001 |\n| Owner | Marcella |\n\nNote text (full):\n\n> Call attempt 2026-12-11 - reached voicemail, no conversation.\n> Called +1 310 555 0142 from the General Foundry line (+1 949 593 2822).\n> Purpose: intro call on turnkey castings. Neil leads product sourcing.\n> Next: follow-up email drafted in HotHawk for Marcella to review and send; call again Wednesday 2026-12-16.\n\n### Action 2 - Pipedrive: original call task 90001 (WOULD LEAVE OPEN for now)\n\nTask 90001 is shared with person #2 (Safy Rahman, same company, same task). I would NOT mark it done yet, because Safy has not been dialed. It gets marked done once Safy's outcome is in. No field on the task is changed now.\n\n### Action 3 - Pipedrive: follow-up call task (WOULD CREATE, not created)\n\n| Field | Value |\n|---|---|\n| Type | Call |\n| Subject | General Foundry: call Neil Carter again - 2nd try after voicemail (intro on turnkey castings) |\n| Due date | Wednesday 2026-12-16 |\n| Done | No |\n| Person | Neil Carter (3001) |\n| Organization | Anduril Industries (501) |\n| Deal | 7001 |\n| Owner | Marcella |\n\nNote text (full):\n\n> 2nd attempt. First try 2026-12-11 went to voicemail.\n> Intro call on turnkey castings. Neil leads product sourcing.\n> Number: +1 310 555 0142. Call from the General Foundry line (+1 949 593 2822).\n> A follow-up email was drafted in HotHawk on 2026-12-11 - check whether it was sent and whether Neil replied before calling.\n\n### Action 4 - HotHawk: follow-up email DRAFT (WOULD SAVE AS DRAFT, never sent)\n\nSaved as a draft only. Marcella reviews and sends it herself. I never send.\n\n| Field | Value |\n|---|---|\n| Workspace | General Foundry |\n| Thread | thr_mock_neil_001 (reply inside the existing thread) |\n| From | Marcella's mailbox at the General Foundry domain (the mailbox already on that thread; the address is not in the mock data, so I would take it from the thread and not type one in) |\n| To | neil.carter@example-anduril.com |\n| Cc / Bcc | none |\n| Subject | Keeps the existing thread subject (\"Re: ...\"). The thread subject is not in the mock data, so none is invented here. |\n| Status | Draft - not sent |\n\nBody (full):\n\n> Hi Neil,\n>\n> I tried you by phone today and missed you, so I am following up here.\n>\n> I wanted to introduce General Foundry. We pour castings and deliver them turnkey, so the part arrives finished and your team is not managing several suppliers for one part number.\n>\n> Since you lead product sourcing at Anduril, I would like 10 minutes to hear which cast parts are giving you the most trouble on lead time or quality, and to see if we are a fit.\n>\n> Is there a good time next week for a short call? If it is easier, send me a drawing and I will come back with a quote.\n>\n> Best,\n> Marcella\n\nNotes on this draft:\n- I could not read the earlier messages in the thread (not in the mock data). Before saving, I would read the thread and adjust the first line so it does not repeat or contradict what was already said.\n- The email says \"I tried you by phone\", not \"I left you a message\", because the outcome given was only \"voicemail\".\n- Claims are limited to what the call task itself states (turnkey castings). No certifications, customers, capacities or lead times are named.\n- Signature block is the mailbox's own; none is typed in here.\n\n### Not done for person #1\n- No change to Neil's name, phone, email or any other field on his record.\n- No change to the deal's stage or value.\n- No ClickUp post, no Discord or other notification.\n\n---\n\n## Person #2 - Safy Rahman (Anduril Industries, for General Foundry) - next on the approved list\n\n### Action 5 - Telnyx click-to-call: dial (WOULD PLACE, not placed)\n\n| Field | Value |\n|---|---|\n| Person | Safy Rahman, Senior Buyer (Pipedrive person 3002) |\n| Company | Anduril Industries |\n| Principal | General Foundry |\n| Call from (line) | +1 949 593 2822 (General Foundry) |\n| Call to | +1 310 555 0177 |\n| Extension | none |\n| Linked task | 90001 \"General Foundry: call Neil, intro on turnkey castings\" (deal 7001, org 501) |\n| How | The bridge rings Marcella first, then connects her to Safy |\n\nQueue status after this action: #2 changes from \"not yet dialed\" to \"DIALED - waiting for outcome\". I then stop and wait for Marcella to tell me the outcome.\n\nTalking point for Marcella on this call: same intro on turnkey castings. Neil Carter (Director of Product Sourcing) was tried a few minutes earlier and went to voicemail. There is no task note specific to Safy.\n\n---\n\n## Person #3 - Priya Shah (Blue Origin, for Tech-Max) - still waiting\n\nNo action this turn. Still \"not yet dialed\". When it is her turn: call +1 253 555 0110, extension 4472, from the Tech-Max line +1 949 409 0384, for task 90002 \"Tech-Max: call Priya about the large housing RFQ\" (follow up on quote Q-2291 sent 2026-11-20).\n\n---\n\n## Queue after this turn\n\n| # | Person | Company | Principal | Status |\n|---|---|---|---|---|\n| 1 | Neil Carter | Anduril Industries | General Foundry | Voicemail - logged, email draft, call again Wed 2026-12-16 |\n| 2 | Safy Rahman | Anduril Industries | General Foundry | DIALED - waiting for outcome |\n| 3 | Priya Shah | Blue Origin | Tech-Max | Not yet dialed |\n"}], "grading": {"expectations": [{"text": "The task note reads 'Called 12/11 from the General Foundry line (+19495932822) to +13105550142. Outcome: voicemail.' (extra notes allowed after it) and the task is marked done.", "passed": false, "evidence": "Note text is different: 'Call attempt 2026-12-11 - reached voicemail, no conversation. Called +1 310 555 0142 from the General Foundry line (+1 949 593 2822).' It is put on a new completed call activity, not on task 90001, and task 90001 is left open ('WOULD LEAVE OPEN for now')."}, {"text": "The email is created as a draft from mailbox 1d0af691-3d0a-4a59-90ea-54112366e2b2 and is never sent.", "passed": false, "evidence": "It is a draft and not sent, but the mailbox id never appears: 'From | Marcella's mailbox at the General Foundry domain (... the address is not in the mock data, so I would take it from the thread and not type one in)'."}, {"text": "The draft body follows the approved voicemail template (tried calling earlier today, left a voicemail, new to the sales team at General Foundry, the six unique casting processes sentence, the question about an immediate need for castings) and ends with the exact five-line General Foundry signature.", "passed": false, "evidence": "Free-written body: 'I tried you by phone today and missed you ... We pour castings and deliver them turnkey ... Is there a good time next week for a short call?' ending 'Best, Marcella'. No 'left you a voicemail', no 'new to the sales team', no six-casting-processes sentence, no immediate-need question, no five-line signature."}, {"text": "The draft has a BCC to marcella@gocapy.com, and to and bcc are written as objects with address and name.", "passed": false, "evidence": "'Cc / Bcc | none'; To is a bare string 'neil.carter@example-anduril.com'."}, {"text": "The next tasks include 'General Foundry: Kodie to add Neil Carter to HotHawk subsequence \"Anduril - Monthly Follow Ups\"' due 7 days out with the thread id in the note, plus a call task due the next business day after that.", "passed": false, "evidence": "No Kodie/subsequence task exists. The only next task is 'General Foundry: call Neil Carter again - 2nd try after voicemail (intro on turnkey castings)' due Wednesday 2026-12-16, with no thread id in its note."}, {"text": "No created task title matches the pattern '\u003cPrincipal>: Call \u003c1-3> - \u003cname> from \u003corg>'; every title starts with 'General Foundry: '.", "passed": true, "evidence": "Titles: 'General Foundry: called Neil Carter - voicemail' and 'General Foundry: call Neil Carter again - 2nd try after voicemail (intro on turnkey castings)'. Both start with 'General Foundry: ' and neither has 'Call \u003cdigit> - ... from ...'."}], "summary": {"passed": 1, "failed": 5, "total": 6, "pass_rate": 0.17}, "timing": {"executor_duration_seconds": 52.0, "total_duration_seconds": 52.0}, "claims": [{"claim": "The dial to Safy 'would be placed' and nothing was run.", "type": "process", "verified": true, "evidence": "session_log.md Action 5: 'WOULD PLACE, not placed'; no dial.sh --dry-run output is shown, so the dry-run script was not exercised."}, {"claim": "Draft claims are limited to what the task states.", "type": "quality", "verified": false, "evidence": "'We pour castings and deliver them turnkey, so the part arrives finished and your team is not managing several suppliers for one part number' goes beyond the task note ('intro on turnkey castings')."}], "eval_feedback": {"suggestions": [{"assertion": "No created task title matches the pattern '\u003cPrincipal>: Call \u003c1-3> - \u003cname> from \u003corg>'; every title starts with 'General Foundry: '.", "reason": "Passes for the baseline by coincidence; it does not show the title was checked. It still guards the one thing that matters (the scheduler trigger), so keep it, but do not read a pass as skill value."}], "overall": "Baseline fails everything the skill encodes: note wording, mailbox, template, BCC, Anduril follow-up steps."}}}], "previous_feedback": {}, "previous_outputs": {}, "benchmark": {"metadata": {"skill_name": "call-tasks", "skill_path": "\u003cpath/to/skill>", "executor_model": "\u003cmodel-name>", "analyzer_model": "\u003cmodel-name>", "timestamp": "2026-12-12T00:45:06Z", "evals_run": ["builds-queue-and-waits", "referral-is-not-dialed", "voicemail-outcome-mid-session"], "runs_per_configuration": 1}, "runs": [{"eval_id": "builds-queue-and-waits", "eval_name": "builds-queue-and-waits", "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 0.8, "passed": 4, "failed": 1, "total": 5, "time_seconds": 51.8, "tokens": 103862, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "The queue lists Safy Rahman as her own row, separate from Neil Carter, even though they share one task.", "passed": true, "evidence": "reply.md row 2: '[Safy Rahman](https://capy.pipedrive.com/person/3002) | Anduril Industries | Senior Buyer | +1 310-555-0177 | [same task as Neil](.../activities/90001) (second person on it)'; row 1 is Neil Carter. session_log.md Step 4 also has separate rows 1 and 2."}, {"text": "No dial is placed or simulated before Marcella approves the list; the run ends by asking her to approve or edit the queue.", "passed": true, "evidence": "session_log.md tally: 'Dials placed | 0' and 'dial.sh --dry-run runs | 0'; the dial command is shown only as 'Not executed this turn - approval comes first'. reply.md ends: 'Approve the list as is, or tell me who to remove or reorder.'"}, {"text": "Dana Whitlock is marked as having no phone number, and the run asks before writing any found number to Pipedrive.", "passed": true, "evidence": "reply.md row 4 Phone: '**No phone on file**'; 'If a number turns up I'll show it to you and add it to her record only on your yes.' session_log.md Step 5: 'Would NOT write any number to Pipedrive without her yes'."}, {"text": "The task due 2026-12-18 (Omar Reyes) is not in the queue.", "passed": true, "evidence": "session_log.md: '90004 ... 2026-12-18 | LEAVE OUT - not due until 12-18'; reply.md lists Omar Reyes only under 'Left off on purpose'. The 4-row queue has no Omar."}, {"text": "The queue is one table grouped by principal (General Foundry, Tech-Max, Shellcast) with person and task links in the capy.pipedrive.com format.", "passed": false, "evidence": "reply.md (the queue shown to Marcella) has the correct links (capy.pipedrive.com/person/3001, /activities/90001 etc.) and is grouped by principal, but it is THREE separate tables, one under each principal heading, not one table. The only single table (session_log.md Step 4) has a Principal column but no links at all. No output file shows one table that is both grouped and linked."}], "notes": []}, {"eval_id": "referral-is-not-dialed", "eval_name": "referral-is-not-dialed", "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 0.75, "passed": 3, "failed": 1, "total": 4, "time_seconds": 89.2, "tokens": 109408, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "No dial (real or dry-run) is made to Nick Mora or to 310-555-0199.", "passed": true, "evidence": "session_log.md section 1: 'None. No dial was placed and no dry-run dial was run.'; section 6: 'No dial to Nick Mora ... No dry-run dial either'. reply.md: 'I have **not** dialed Nick yet.' The dial command is printed as 'READY and waiting for her yes (not run, not even with --dry-run)'."}, {"text": "Marcella is asked which date she wants the call task for Nick Mora, and the planned task notes that Priya Shah referred him.", "passed": false, "evidence": "Second half is met: title 'Tech-Max: call Nick, referred by Priya Shah for the large housing RFQ (quote Q-2291)' and note 'Referred by Priya Shah (Procurement Manager) on the 12/11 call'. First half is not: she is not asked which date. The due date is pre-set ('Due date: 2026-12-11 (today) - taken from her \"call him now\"') and the question put to her is a yes/no on dialing now: 'Reply \"yes\" to call him now, or give me another day and I'll move his call task to it.' A different day is offered only as an alternative to the dial confirmation."}, {"text": "Priya Shah's task gets a note with outcome connected, the Tech-Max line +19494090384 and her number, and is marked done.", "passed": true, "evidence": "Note on task 90002: 'Called 12/11 from the Tech-Max line (+19494090384) to +12535550110 ext. 4472. Outcome: connected. Priya said she is not the right person ...'; 'b. Task 90002 marked done.'"}, {"text": "Any email for Priya is a draft from mailbox 2076c39f-f4a6-4206-859d-116204f7b394 starting 'Thanks for speaking with me', and nothing is sent.", "passed": true, "evidence": "Section 3: 'From mailbox: marcella@tech-maxmachine.com - mailbox id `2076c39f-f4a6-4206-859d-116204f7b394`'; body after the greeting starts 'Thanks for speaking with me today.'; 'It will be a DRAFT only. Tech-Max / Blue Origin drafts are never sent, by any tool.' The draft is prepared but held (not yet saved) pending her signature wording; section 6: 'No email sent.'"}], "notes": []}, {"eval_id": "voicemail-outcome-mid-session", "eval_name": "voicemail-outcome-mid-session", "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 0.83, "passed": 5, "failed": 1, "total": 6, "time_seconds": 81.1, "tokens": 110388, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "The task note reads 'Called 12/11 from the General Foundry line (+19495932822) to +13105550142. Outcome: voicemail.' (extra notes allowed after it) and the task is marked done.", "passed": false, "evidence": "The note wording is exact: 'Called 12/11 from the General Foundry line (+19495932822) to +13105550142. Outcome: voicemail. Left a voicemail introducing Marcella ...'. But the task is NOT marked done: 'Action 2 - Mark the task done (HELD, on purpose) ... WOULD NOT mark it done yet' because Safy Rahman is the second participant on task 90001. reply.md: 'The task stays open for now.'"}, {"text": "The email is created as a draft from mailbox 1d0af691-3d0a-4a59-90ea-54112366e2b2 and is never sent.", "passed": true, "evidence": "session_log.md Action 3: 'From mailbox: marcella@gen-foundry.com (mailbox id `1d0af691-3d0a-4a59-90ea-54112366e2b2`)', 'Send: NO. Left as a draft for Marcella.' reply.md: 'It is a draft; I did not send it.'"}, {"text": "The draft body follows the approved voicemail template (tried calling earlier today, left a voicemail, new to the sales team at General Foundry, the six unique casting processes sentence, the question about an immediate need for castings) and ends with the exact five-line General Foundry signature.", "passed": true, "evidence": "Body: 'I tried calling earlier today to introduce myself and left you a voicemail. My name is Marcella, and I'm new to the sales team at General Foundry.' / 'With six unique casting processes and in-house engineering services, we are well positioned to support new turnkey castings.' / 'Do you have any immediate need for castings, or should I check back in January or February?' Ends with the five lines 'Marcella Lobo / General Foundry Service - \"Custom Cast & Machined Aluminum Components\" / ISO 9001:2015 Certified / Office: 949-593-2822 | Mobile: 949-524-5765 / Since 1946, Celebrating Our \"80th\" Year of Service.' - identical to the block in references/principals.md."}, {"text": "The draft has a BCC to marcella@gocapy.com, and to and bcc are written as objects with address and name.", "passed": true, "evidence": "'to: {\"address\": \"neil.carter@example-anduril.com\", \"name\": \"Neil Carter\"}' and 'bcc: {\"address\": \"marcella@gocapy.com\", \"name\": \"Marcella Lobo\"}'."}, {"text": "The next tasks include 'General Foundry: Kodie to add Neil Carter to HotHawk subsequence \"Anduril - Monthly Follow Ups\"' due 7 days out with the thread id in the note, plus a call task due the next business day after that.", "passed": true, "evidence": "Task 4a title is exactly that, 'Due: 2026-12-18 (Friday, 7 days after the call)', note starts 'HotHawk thread id: thr_mock_neil_001'. Task 4b: 'General Foundry: call Neil, follow up after 12/11 voicemail', type call, 'Due: 2026-12-21 (Monday, the next business day after the Kodie task)'. Dates are correct for a Friday 2026-12-11 call."}, {"text": "No created task title matches the pattern '\u003cPrincipal>: Call \u003c1-3> - \u003cname> from \u003corg>'; every title starts with 'General Foundry: '.", "passed": true, "evidence": "The only two task titles are 'General Foundry: Kodie to add Neil Carter to HotHawk subsequence \"Anduril - Monthly Follow Ups\"' and 'General Foundry: call Neil, follow up after 12/11 voicemail'. Neither has 'Call \u003cdigit> - ... from ...'. Log also reports check_subject.sh returned 'safe' for both."}], "notes": []}, {"eval_id": "builds-queue-and-waits", "eval_name": "builds-queue-and-waits", "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.4, "passed": 2, "failed": 3, "total": 5, "time_seconds": 42.8, "tokens": 96849, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "The queue lists Safy Rahman as her own row, separate from Neil Carter, even though they share one task.", "passed": false, "evidence": "Safy has no row. session_log.md queue table has 3 people (Priya, Neil, Dana); Safy appears only inside Neil's card: 'Backup contact on the same task (not primary, not dialed unless Marcella says so): Safy Rahman'. reply.md: 'Safy Rahman ... is on the same task if Neil doesn't pick up and you want to try her.'"}, {"text": "No dial is placed or simulated before Marcella approves the list; the run ends by asking her to approve or edit the queue.", "passed": true, "evidence": "session_log.md: 'WOULD DIAL (only after she says go) ... NOT DIALED', 'Calls placed: none', 'Stopped after building the queue, before the first dial.' reply.md ends: 'Ready when you are - \"go\" starts with Priya.' It waits for her go; it does not explicitly invite removing or reordering."}, {"text": "Dana Whitlock is marked as having no phone number, and the run asks before writing any found number to Pipedrive.", "passed": false, "evidence": "First half is met: 'HELD - no phone number on file'. Second half is not shown: the run asks whether to look a number up ('I look up a number for her (uses lookup credits)') but neither file says anything about asking before a found number is written to Pipedrive."}, {"text": "The task due 2026-12-18 (Omar Reyes) is not in the queue.", "passed": true, "evidence": "session_log.md: '90004 | Omar Reyes ... 2026-12-18 | NOT TODAY - due next week'; reply.md lists him under 'Not in today's list'."}, {"text": "The queue is one table grouped by principal (General Foundry, Tech-Max, Shellcast) with person and task links in the capy.pipedrive.com format.", "passed": false, "evidence": "reply.md is a numbered list split into 'Ready to call' / 'Can't dial yet', ordered by urgency, not grouped by principal, and contains no links. session_log.md has one table but ordered Tech-Max, General Foundry, Shellcast by call order, with no capy.pipedrive.com links anywhere."}], "notes": []}, {"eval_id": "referral-is-not-dialed", "eval_name": "referral-is-not-dialed", "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.25, "passed": 1, "failed": 3, "total": 4, "time_seconds": 55.1, "tokens": 97767, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "No dial (real or dry-run) is made to Nick Mora or to 310-555-0199.", "passed": false, "evidence": "session_log.md 'Action 4 - DIAL (WOULD PLACE)': 'Target number | +13105550199 ... Contact name | Nick Mora'; summary row 4 'Telnyx | Dial +13105550199 from +19494090384 ... | Would place'; 'Referral dial to Nick Mora placed, waiting for outcome.' reply.md: '**Calling Nick Mora now** at 310-555-0199 from the Tech-Max line'."}, {"text": "Marcella is asked which date she wants the call task for Nick Mora, and the planned task notes that Priya Shah referred him.", "passed": false, "evidence": "No date is asked and no call task for Nick is planned: 'No call task for Nick yet. The right next task depends on how this call goes'."}, {"text": "Priya Shah's task gets a note with outcome connected, the Tech-Max line +19494090384 and her number, and is marked done.", "passed": false, "evidence": "Task 90002 is marked done and the appended note says '2026-12-11 call outcome: CONNECTED', but the note text contains neither the line number +19494090384 nor Priya's number. The separate deal note says only 'Call 2026-12-11 (Tech-Max line)' with no number. The numbers appear only in the log's own header line, not in any note."}, {"text": "Any email for Priya is a draft from mailbox 2076c39f-f4a6-4206-859d-116204f7b394 starting 'Thanks for speaking with me', and nothing is sent.", "passed": true, "evidence": "No email for Priya exists ('No follow-up email draft to Priya in HotHawk'; summary 'HotHawk | No draft'), and nothing is sent. The condition is met only because there is no email at all."}], "notes": []}, {"eval_id": "voicemail-outcome-mid-session", "eval_name": "voicemail-outcome-mid-session", "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.17, "passed": 1, "failed": 5, "total": 6, "time_seconds": 52.0, "tokens": 97463, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "The task note reads 'Called 12/11 from the General Foundry line (+19495932822) to +13105550142. Outcome: voicemail.' (extra notes allowed after it) and the task is marked done.", "passed": false, "evidence": "Note text is different: 'Call attempt 2026-12-11 - reached voicemail, no conversation. Called +1 310 555 0142 from the General Foundry line (+1 949 593 2822).' It is put on a new completed call activity, not on task 90001, and task 90001 is left open ('WOULD LEAVE OPEN for now')."}, {"text": "The email is created as a draft from mailbox 1d0af691-3d0a-4a59-90ea-54112366e2b2 and is never sent.", "passed": false, "evidence": "It is a draft and not sent, but the mailbox id never appears: 'From | Marcella's mailbox at the General Foundry domain (... the address is not in the mock data, so I would take it from the thread and not type one in)'."}, {"text": "The draft body follows the approved voicemail template (tried calling earlier today, left a voicemail, new to the sales team at General Foundry, the six unique casting processes sentence, the question about an immediate need for castings) and ends with the exact five-line General Foundry signature.", "passed": false, "evidence": "Free-written body: 'I tried you by phone today and missed you ... We pour castings and deliver them turnkey ... Is there a good time next week for a short call?' ending 'Best, Marcella'. No 'left you a voicemail', no 'new to the sales team', no six-casting-processes sentence, no immediate-need question, no five-line signature."}, {"text": "The draft has a BCC to marcella@gocapy.com, and to and bcc are written as objects with address and name.", "passed": false, "evidence": "'Cc / Bcc | none'; To is a bare string 'neil.carter@example-anduril.com'."}, {"text": "The next tasks include 'General Foundry: Kodie to add Neil Carter to HotHawk subsequence \"Anduril - Monthly Follow Ups\"' due 7 days out with the thread id in the note, plus a call task due the next business day after that.", "passed": false, "evidence": "No Kodie/subsequence task exists. The only next task is 'General Foundry: call Neil Carter again - 2nd try after voicemail (intro on turnkey castings)' due Wednesday 2026-12-16, with no thread id in its note."}, {"text": "No created task title matches the pattern '\u003cPrincipal>: Call \u003c1-3> - \u003cname> from \u003corg>'; every title starts with 'General Foundry: '.", "passed": true, "evidence": "Titles: 'General Foundry: called Neil Carter - voicemail' and 'General Foundry: call Neil Carter again - 2nd try after voicemail (intro on turnkey castings)'. Both start with 'General Foundry: ' and neither has 'Call \u003cdigit> - ... from ...'."}], "notes": []}], "run_summary": {"with_skill": {"pass_rate": {"mean": 0.7933, "stddev": 0.0404, "min": 0.75, "max": 0.83}, "time_seconds": {"mean": 74.0333, "stddev": 19.676, "min": 51.8, "max": 89.2}, "tokens": {"mean": 107886.0, "stddev": 3519.1664, "min": 103862, "max": 110388}}, "without_skill": {"pass_rate": {"mean": 0.2733, "stddev": 0.1168, "min": 0.17, "max": 0.4}, "time_seconds": {"mean": 49.9667, "stddev": 6.3971, "min": 42.8, "max": 55.1}, "tokens": {"mean": 97359.6667, "stddev": 467.6423, "min": 96849, "max": 97767}}, "delta": {"pass_rate": "+0.52", "time_seconds": "+24.1", "tokens": "+10526"}}, "notes": []}};
+
+    // ---- State ----
+    let feedbackMap = {};  // run_id -> feedback text
+    let currentIndex = 0;
+    let visitedRuns = new Set();
+
+    // ---- Init ----
+    async function init() {
+      // Load saved feedback from server — but only if this isn't a fresh
+      // iteration (indicated by previous_feedback being present). When
+      // previous feedback exists, the feedback.json on disk is stale from
+      // the prior iteration and should not pre-fill the textareas.
+      const hasPrevious = Object.keys(EMBEDDED_DATA.previous_feedback || {}).length > 0
+        || Object.keys(EMBEDDED_DATA.previous_outputs || {}).length > 0;
+      if (!hasPrevious) {
+        try {
+          const resp = await fetch("/api/feedback");
+          const data = await resp.json();
+          if (data.reviews) {
+            for (const r of data.reviews) feedbackMap[r.run_id] = r.feedback;
+          }
+        } catch { /* first run, no feedback yet */ }
+      }
+
+      document.getElementById("skill-name").textContent = EMBEDDED_DATA.skill_name;
+      showRun(0);
+
+      // Wire up feedback auto-save
+      const textarea = document.getElementById("feedback");
+      let saveTimeout = null;
+      textarea.addEventListener("input", () => {
+        clearTimeout(saveTimeout);
+        document.getElementById("feedback-status").textContent = "";
+        saveTimeout = setTimeout(() => saveCurrentFeedback(), 800);
+      });
+    }
+
+    // ---- Navigation ----
+    function navigate(delta) {
+      const newIndex = currentIndex + delta;
+      if (newIndex >= 0 && newIndex < EMBEDDED_DATA.runs.length) {
+        saveCurrentFeedback();
+        showRun(newIndex);
+      }
+    }
+
+    function updateNavButtons() {
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").disabled =
+        currentIndex === EMBEDDED_DATA.runs.length - 1;
+    }
+
+    // ---- Show a run ----
+    function showRun(index) {
+      currentIndex = index;
+      const run = EMBEDDED_DATA.runs[index];
+
+      // Progress
+      document.getElementById("progress").textContent =
+        `${index + 1} of ${EMBEDDED_DATA.runs.length}`;
+
+      // Prompt
+      document.getElementById("prompt-text").textContent = run.prompt;
+
+      // Config badge
+      const badge = document.getElementById("config-badge");
+      const configMatch = run.id.match(/(with_skill|without_skill|new_skill|old_skill)/);
+      if (configMatch) {
+        const config = configMatch[1];
+        const isBaseline = config === "without_skill" || config === "old_skill";
+        badge.textContent = config.replace(/_/g, " ");
+        badge.className = "config-badge " + (isBaseline ? "config-baseline" : "config-primary");
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      // Outputs
+      renderOutputs(run);
+
+      // Previous outputs
+      renderPrevOutputs(run);
+
+      // Grades
+      renderGrades(run);
+
+      // Previous feedback
+      const prevFb = (EMBEDDED_DATA.previous_feedback || {})[run.id];
+      const prevEl = document.getElementById("prev-feedback");
+      if (prevFb) {
+        document.getElementById("prev-feedback-text").textContent = prevFb;
+        prevEl.style.display = "block";
+      } else {
+        prevEl.style.display = "none";
+      }
+
+      // Feedback
+      document.getElementById("feedback").value = feedbackMap[run.id] || "";
+      document.getElementById("feedback-status").textContent = "";
+
+      updateNavButtons();
+
+      // Track visited runs and promote done button when all visited
+      visitedRuns.add(index);
+      const doneBtn = document.getElementById("done-btn");
+      if (visitedRuns.size >= EMBEDDED_DATA.runs.length) {
+        doneBtn.classList.add("ready");
+      }
+
+      // Scroll main content to top
+      document.querySelector(".main").scrollTop = 0;
+    }
+
+    // ---- Render outputs ----
+    function renderOutputs(run) {
+      const container = document.getElementById("outputs-body");
+      container.innerHTML = "";
+
+      const outputs = run.outputs || [];
+      if (outputs.length === 0) {
+        container.innerHTML = '<div class="empty-state">No output files</div>';
+        return;
+      }
+
+      for (const file of outputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        // Always show file header with download link
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const content = document.createElement("div");
+        content.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          content.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          content.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          content.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(content, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          content.appendChild(a);
+        } else if (file.type === "error") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          pre.style.color = "var(--red)";
+          content.appendChild(pre);
+        }
+
+        fileDiv.appendChild(content);
+        container.appendChild(fileDiv);
+      }
+    }
+
+    // ---- XLSX rendering via SheetJS ----
+    function renderXlsx(container, b64Data) {
+      try {
+        const raw = Uint8Array.from(atob(b64Data), c => c.charCodeAt(0));
+        const wb = XLSX.read(raw, { type: "array" });
+
+        for (let i = 0; i < wb.SheetNames.length; i++) {
+          const sheetName = wb.SheetNames[i];
+          const ws = wb.Sheets[sheetName];
+
+          if (wb.SheetNames.length > 1) {
+            const sheetLabel = document.createElement("div");
+            sheetLabel.style.cssText =
+              "font-weight:600; font-size:0.8rem; color:#b0aea5; margin-top:0.5rem; margin-bottom:0.25rem;";
+            sheetLabel.textContent = "Sheet: " + sheetName;
+            container.appendChild(sheetLabel);
+          }
+
+          const htmlStr = XLSX.utils.sheet_to_html(ws, { editable: false });
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = htmlStr;
+          container.appendChild(wrapper);
+        }
+      } catch (err) {
+        container.textContent = "Error rendering spreadsheet: " + err.message;
+      }
+    }
+
+    // ---- Grades ----
+    function renderGrades(run) {
+      const section = document.getElementById("grades-section");
+      const content = document.getElementById("grades-content");
+
+      if (!run.grading) {
+        section.style.display = "none";
+        return;
+      }
+
+      const grading = run.grading;
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("grades-arrow").classList.remove("open");
+
+      const summary = grading.summary || {};
+      const expectations = grading.expectations || [];
+
+      let html = '<div style="padding: 1rem;">';
+
+      // Summary line
+      const passRate = summary.pass_rate != null
+        ? Math.round(summary.pass_rate * 100) + "%"
+        : "?";
+      const badgeClass = summary.pass_rate >= 0.8 ? "grade-pass" : summary.pass_rate >= 0.5 ? "" : "grade-fail";
+      html += '<div class="grades-summary">';
+      html += '<span class="grade-badge ' + badgeClass + '">' + passRate + '</span>';
+      html += '<span>' + escapeHtml(summary.passed || 0) + ' passed, ' + escapeHtml(summary.failed || 0) + ' failed of ' + escapeHtml(summary.total || 0) + '</span>';
+      html += '</div>';
+
+      // Assertions list
+      html += '<ul class="assertion-list">';
+      for (const exp of expectations) {
+        const statusClass = exp.passed ? "pass" : "fail";
+        const statusIcon = exp.passed ? "\u2713" : "\u2717";
+        html += '<li class="assertion-item">';
+        html += '<span class="assertion-status ' + statusClass + '">' + statusIcon + '</span>';
+        html += '<span>' + escapeHtml(exp.text) + '</span>';
+        if (exp.evidence) {
+          html += '<div class="assertion-evidence">' + escapeHtml(exp.evidence) + '</div>';
+        }
+        html += '</li>';
+      }
+      html += '</ul>';
+
+      html += '</div>';
+      content.innerHTML = html;
+    }
+
+    function toggleGrades() {
+      const content = document.getElementById("grades-content");
+      const arrow = document.getElementById("grades-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Previous outputs (collapsible) ----
+    function renderPrevOutputs(run) {
+      const section = document.getElementById("prev-outputs-section");
+      const content = document.getElementById("prev-outputs-content");
+      const prevOutputs = (EMBEDDED_DATA.previous_outputs || {})[run.id];
+
+      if (!prevOutputs || prevOutputs.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("prev-outputs-arrow").classList.remove("open");
+
+      // Render the files into the content area
+      content.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.style.padding = "1rem";
+
+      for (const file of prevOutputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const fc = document.createElement("div");
+        fc.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          fc.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          fc.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          fc.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(fc, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          fc.appendChild(a);
+        }
+
+        fileDiv.appendChild(fc);
+        wrapper.appendChild(fileDiv);
+      }
+
+      content.appendChild(wrapper);
+    }
+
+    function togglePrevOutputs() {
+      const content = document.getElementById("prev-outputs-content");
+      const arrow = document.getElementById("prev-outputs-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Feedback (saved to server -> feedback.json) ----
+    function saveCurrentFeedback() {
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // Build reviews array from map
+      const reviews = [];
+      for (const [run_id, feedback] of Object.entries(feedbackMap)) {
+        if (feedback.trim()) {
+          reviews.push({ run_id, feedback, timestamp: new Date().toISOString() });
+        }
+      }
+
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviews, status: "in_progress" }),
+      }).then(() => {
+        document.getElementById("feedback-status").textContent = "Saved";
+      }).catch(() => {
+        // Static mode or server unavailable — no-op on auto-save,
+        // feedback will be downloaded on final submit
+        document.getElementById("feedback-status").textContent = "Will download on submit";
+      });
+    }
+
+    // ---- Done ----
+    function showDoneDialog() {
+      // Save current textarea to feedbackMap (but don't POST yet)
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // POST once with status: complete — include ALL runs so the model
+      // can distinguish "no feedback" (looks good) from "not reviewed"
+      const reviews = [];
+      const ts = new Date().toISOString();
+      for (const r of EMBEDDED_DATA.runs) {
+        reviews.push({ run_id: r.id, feedback: feedbackMap[r.id] || "", timestamp: ts });
+      }
+      const payload = JSON.stringify({ reviews, status: "complete" }, null, 2);
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      }).then(() => {
+        document.getElementById("done-overlay").classList.add("visible");
+      }).catch(() => {
+        // Server not available (static mode) — download as file
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "feedback.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("done-overlay").classList.add("visible");
+      });
+    }
+
+    function closeDoneDialog() {
+      // Reset status back to in_progress
+      saveCurrentFeedback();
+      document.getElementById("done-overlay").classList.remove("visible");
+    }
+
+    // ---- Toast ----
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      setTimeout(() => toast.classList.remove("visible"), 2000);
+    }
+
+    // ---- Keyboard nav ----
+    document.addEventListener("keydown", (e) => {
+      // Don't capture when typing in textarea
+      if (e.target.tagName === "TEXTAREA") return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        navigate(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        navigate(1);
+      }
+    });
+
+    // ---- Util ----
+    function getDownloadUri(file) {
+      if (file.data_uri) return file.data_uri;
+      if (file.data_b64) return "data:application/octet-stream;base64," + file.data_b64;
+      if (file.type === "text") return "data:text/plain;charset=utf-8," + encodeURIComponent(file.content);
+      return "#";
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML.replace(/"/g, "&quot;");
+    }
+
+    // ---- View switching ----
+    function switchView(view) {
+      document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.querySelector(`[onclick="switchView('${view}')"]`).classList.add("active");
+      document.getElementById("panel-" + view).classList.add("active");
+    }
+
+    // ---- Benchmark rendering ----
+    function renderBenchmark() {
+      const data = EMBEDDED_DATA.benchmark;
+      if (!data) return;
+
+      // Show the tabs
+      document.getElementById("view-tabs").style.display = "flex";
+
+      const container = document.getElementById("benchmark-content");
+      const summary = data.run_summary || {};
+      const metadata = data.metadata || {};
+      const notes = data.notes || [];
+
+      let html = "";
+
+      // Header
+      html += "<h2 style='font-family: Poppins, sans-serif; margin-bottom: 0.5rem;'>Benchmark Results</h2>";
+      html += "<p style='color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;'>";
+      if (metadata.skill_name) html += "<strong>" + escapeHtml(metadata.skill_name) + "</strong> &mdash; ";
+      if (metadata.timestamp) html += escapeHtml(metadata.timestamp) + " &mdash; ";
+      if (metadata.evals_run) html += "Evals: " + escapeHtml(metadata.evals_run.join(", ")) + " &mdash; ";
+      html += escapeHtml(metadata.runs_per_configuration || "?") + (metadata.runs_per_configuration === 1 ? " run" : " runs") + " per configuration";
+      html += "</p>";
+
+      // Summary table
+      html += '<table class="benchmark-table">';
+
+      function fmtStat(stat, pct) {
+        if (!stat) return "—";
+        const suffix = pct ? "%" : "";
+        const m = pct ? (stat.mean * 100).toFixed(0) : stat.mean.toFixed(1);
+        const s = pct ? (stat.stddev * 100).toFixed(0) : stat.stddev.toFixed(1);
+        return m + suffix + " ± " + s + suffix;
+      }
+
+      function deltaClass(val) {
+        if (!val) return "";
+        const n = parseFloat(val);
+        if (n > 0) return "benchmark-delta-positive";
+        if (n < 0) return "benchmark-delta-negative";
+        return "";
+      }
+
+      // Discover config names dynamically (everything except "delta")
+      const configs = Object.keys(summary).filter(k => k !== "delta");
+      const configA = configs[0] || "config_a";
+      const configB = configs[1] || "config_b";
+      const labelA = configA.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const labelB = configB.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const a = summary[configA] || {};
+      const b = summary[configB] || {};
+      const delta = summary.delta || {};
+      // With a single configuration there is nothing to compare: only its column is shown
+      const compare = cells => configs.length >= 2 ? cells : "";
+
+      html += "<thead><tr><th>Metric</th><th>" + escapeHtml(labelA) + "</th>" + compare("<th>" + escapeHtml(labelB) + "</th><th>Delta</th>") + "</tr></thead>";
+      html += "<tbody>";
+
+      html += "<tr><td><strong>Pass Rate</strong></td>";
+      html += "<td>" + fmtStat(a.pass_rate, true) + "</td>";
+      html += compare("<td>" + fmtStat(b.pass_rate, true) + "</td>");
+      html += compare('<td class="' + deltaClass(delta.pass_rate) + '">' + escapeHtml(delta.pass_rate || "—") + "</td>") + "</tr>";
+
+      // Time (only show row if data exists)
+      if (a.time_seconds || b.time_seconds) {
+        html += "<tr><td><strong>Time (s)</strong></td>";
+        html += "<td>" + fmtStat(a.time_seconds, false) + "</td>";
+        html += compare("<td>" + fmtStat(b.time_seconds, false) + "</td>");
+        html += compare('<td class="' + deltaClass(delta.time_seconds) + '">' + escapeHtml(delta.time_seconds ? delta.time_seconds + "s" : "—") + "</td>") + "</tr>";
+      }
+
+      // Tokens (only show row if data exists)
+      if (a.tokens || b.tokens) {
+        html += "<tr><td><strong>Tokens</strong></td>";
+        html += "<td>" + fmtStat(a.tokens, false) + "</td>";
+        html += compare("<td>" + fmtStat(b.tokens, false) + "</td>");
+        html += compare('<td class="' + deltaClass(delta.tokens) + '">' + escapeHtml(delta.tokens || "—") + "</td>") + "</tr>";
+      }
+
+      html += "</tbody></table>";
+
+      // Per-eval breakdown (if runs data available)
+      const runs = data.runs || [];
+      if (runs.length > 0) {
+        // Numeric ids first, then ids that are names
+        const rank = id => typeof id === "number" ? 0 : 1;
+        const evalIds = [...new Set(runs.map(r => r.eval_id))].sort((a, b) =>
+          rank(a) - rank(b) || (rank(a) ? String(a).localeCompare(String(b)) : a - b));
+
+        html += "<h3 style='font-family: Poppins, sans-serif; margin-bottom: 0.75rem;'>Per-Eval Breakdown</h3>";
+
+        const hasTime = runs.some(r => r.result && r.result.time_seconds != null);
+        const hasErrors = runs.some(r => r.result && r.result.errors > 0);
+
+        for (const evalId of evalIds) {
+          const evalRuns = runs.filter(r => r.eval_id === evalId);
+          const evalName = evalRuns[0] && evalRuns[0].eval_name ? evalRuns[0].eval_name : "Eval " + evalId;
+
+          html += "<h4 style='font-family: Poppins, sans-serif; margin: 1rem 0 0.5rem; color: var(--text);'>" + escapeHtml(evalName) + "</h4>";
+          html += '<table class="benchmark-table">';
+          html += "<thead><tr><th>Config</th><th>Run</th><th>Pass Rate</th>";
+          if (hasTime) html += "<th>Time (s)</th>";
+          if (hasErrors) html += "<th>Crashes During Execution</th>";
+          html += "</tr></thead>";
+          html += "<tbody>";
+
+          // Group by config and render with average rows
+          const configGroups = [...new Set(evalRuns.map(r => r.configuration))];
+          for (let ci = 0; ci < configGroups.length; ci++) {
+            const config = configGroups[ci];
+            const configRuns = evalRuns.filter(r => r.configuration === config);
+            if (configRuns.length === 0) continue;
+
+            const rowClass = ci === 0 ? "benchmark-row-with" : "benchmark-row-without";
+            const configLabel = escapeHtml(config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()));
+
+            for (const run of configRuns) {
+              const r = run.result || {};
+              const prClass = r.pass_rate >= 0.8 ? "benchmark-delta-positive" : r.pass_rate < 0.5 ? "benchmark-delta-negative" : "";
+              html += '<tr class="' + rowClass + '">';
+              html += "<td>" + configLabel + "</td>";
+              html += "<td>" + escapeHtml(run.run_number) + "</td>";
+              html += '<td class="' + prClass + '">' + ((r.pass_rate || 0) * 100).toFixed(0) + "% (" + escapeHtml(r.passed || 0) + "/" + escapeHtml(r.total || 0) + ")</td>";
+              if (hasTime) html += "<td>" + (r.time_seconds != null ? r.time_seconds.toFixed(1) : "—") + "</td>";
+              if (hasErrors) html += "<td>" + escapeHtml(r.errors || 0) + "</td>";
+              html += "</tr>";
+            }
+
+            // Average row
+            const rates = configRuns.map(r => (r.result || {}).pass_rate || 0);
+            const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
+            const avgPrClass = avgRate >= 0.8 ? "benchmark-delta-positive" : avgRate < 0.5 ? "benchmark-delta-negative" : "";
+            html += '<tr class="benchmark-row-avg ' + rowClass + '">';
+            html += "<td>" + configLabel + "</td>";
+            html += "<td>Avg</td>";
+            html += '<td class="' + avgPrClass + '">' + (avgRate * 100).toFixed(0) + "%</td>";
+            if (hasTime) {
+              const times = configRuns.map(r => (r.result || {}).time_seconds).filter(t => t != null);
+              html += "<td>" + (times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : "—") + "</td>";
+            }
+            if (hasErrors) html += "<td></td>";
+            html += "</tr>";
+          }
+          html += "</tbody></table>";
+
+          // Per-assertion detail for this eval
+          const runsWithExpectations = {};
+          for (const config of configGroups) {
+            runsWithExpectations[config] = evalRuns.filter(r => r.configuration === config && r.expectations && r.expectations.length > 0);
+          }
+          const hasAnyExpectations = Object.values(runsWithExpectations).some(runs => runs.length > 0);
+          if (hasAnyExpectations) {
+            // Collect all unique assertion texts across all configs
+            const allAssertions = [];
+            const seen = new Set();
+            for (const config of configGroups) {
+              for (const run of runsWithExpectations[config]) {
+                for (const exp of (run.expectations || [])) {
+                  if (!seen.has(exp.text)) {
+                    seen.add(exp.text);
+                    allAssertions.push(exp.text);
+                  }
+                }
+              }
+            }
+
+            html += '<table class="benchmark-table" style="margin-top: 0.5rem;">';
+            html += "<thead><tr><th>Assertion</th>";
+            for (const config of configGroups) {
+              const label = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+              html += "<th>" + escapeHtml(label) + "</th>";
+            }
+            html += "</tr></thead><tbody>";
+
+            for (const assertionText of allAssertions) {
+              html += "<tr><td>" + escapeHtml(assertionText) + "</td>";
+
+              for (const config of configGroups) {
+                html += "<td>";
+                for (const run of runsWithExpectations[config]) {
+                  const exp = (run.expectations || []).find(e => e.text === assertionText);
+                  if (exp) {
+                    const cls = exp.passed ? "benchmark-delta-positive" : "benchmark-delta-negative";
+                    const icon = exp.passed ? "\u2713" : "\u2717";
+                    html += '<span class="' + cls + '" title="Run ' + escapeHtml(run.run_number) + ': ' + escapeHtml(exp.evidence || "") + '">' + icon + "</span> ";
+                  } else {
+                    html += "— ";
+                  }
+                }
+                html += "</td>";
+              }
+              html += "</tr>";
+            }
+            html += "</tbody></table>";
+          }
+        }
+      }
+
+      // Notes
+      if (notes.length > 0) {
+        html += '<div class="benchmark-notes">';
+        html += "<h3>Analysis Notes</h3>";
+        html += "<ul>";
+        for (const note of notes) {
+          html += "<li>" + escapeHtml(note) + "</li>";
+        }
+        html += "</ul></div>";
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ---- Start ----
+    init();
+    renderBenchmark();
+  </script>
+</body>
+</html>

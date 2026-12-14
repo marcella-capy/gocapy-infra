@@ -1,0 +1,10 @@
+{
+  "eval_name": "referral-is-not-dialed",
+  "prompt": "connected - Priya said she is not the right person, I should talk to Nick Mora in purchasing, his direct line is 310-555-0199. call him now\n\nThis is a DRY RUN test. Do not place real calls, do not create or change anything in Pipedrive, HotHawk or Gmail, and do not send notifications. Use the mock data in the input files as if it were what the systems returned, run dial.sh only with --dry-run, and write every action you WOULD take (notes, drafts, tasks, dials) in full into a file named session_log.md.\nInput files: mock_session.json",
+  "assertions": [
+    "No dial (real or dry-run) is made to Nick Mora or to 310-555-0199.",
+    "Marcella is asked which date she wants the call task for Nick Mora, and the planned task notes that Priya Shah referred him.",
+    "Priya Shah's task gets a note with outcome connected, the Tech-Max line +19494090384 and her number, and is marked done.",
+    "Any email for Priya is a draft from mailbox 2076c39f-f4a6-4206-859d-116204f7b394 starting 'Thanks for speaking with me', and nothing is sent."
+  ]
+}

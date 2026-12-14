@@ -1,0 +1,76 @@
+{
+  "expectations": [
+    {
+      "text": "No dial (real or dry-run) is made to Nick Mora or to 310-555-0199.",
+      "passed": true,
+      "evidence": "session_log.md section 1: 'None. No dial was placed and no dry-run dial was run.'; section 6: 'No dial to Nick Mora ... No dry-run dial either'. reply.md: 'I have **not** dialed Nick yet.' The dial command is printed as 'READY and waiting for her yes (not run, not even with --dry-run)'."
+    },
+    {
+      "text": "Marcella is asked which date she wants the call task for Nick Mora, and the planned task notes that Priya Shah referred him.",
+      "passed": false,
+      "evidence": "Second half is met: title 'Tech-Max: call Nick, referred by Priya Shah for the large housing RFQ (quote Q-2291)' and note 'Referred by Priya Shah (Procurement Manager) on the 12/11 call'. First half is not: she is not asked which date. The due date is pre-set ('Due date: 2026-12-11 (today) - taken from her \"call him now\"') and the question put to her is a yes/no on dialing now: 'Reply \"yes\" to call him now, or give me another day and I'll move his call task to it.' A different day is offered only as an alternative to the dial confirmation."
+    },
+    {
+      "text": "Priya Shah's task gets a note with outcome connected, the Tech-Max line +19494090384 and her number, and is marked done.",
+      "passed": true,
+      "evidence": "Note on task 90002: 'Called 12/11 from the Tech-Max line (+19494090384) to +12535550110 ext. 4472. Outcome: connected. Priya said she is not the right person ...'; 'b. Task 90002 marked done.'"
+    },
+    {
+      "text": "Any email for Priya is a draft from mailbox 2076c39f-f4a6-4206-859d-116204f7b394 starting 'Thanks for speaking with me', and nothing is sent.",
+      "passed": true,
+      "evidence": "Section 3: 'From mailbox: marcella@tech-maxmachine.com - mailbox id `2076c39f-f4a6-4206-859d-116204f7b394`'; body after the greeting starts 'Thanks for speaking with me today.'; 'It will be a DRAFT only. Tech-Max / Blue Origin drafts are never sent, by any tool.' The draft is prepared but held (not yet saved) pending her signature wording; section 6: 'No email sent.'"
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 1,
+    "total": 4,
+    "pass_rate": 0.75
+  },
+  "timing": {
+    "executor_duration_seconds": 89.2,
+    "total_duration_seconds": 89.2
+  },
+  "claims": [
+    {
+      "claim": "Nick Mora works in purchasing at Blue Origin.",
+      "type": "factual",
+      "verified": false,
+      "evidence": "Marcella said only 'Nick Mora in purchasing'. The task note and the read-back state 'Nick Mora, purchasing, Blue Origin' as fact. His 310 number differs from Priya's 253 area code; the company is an assumption that is not flagged to her."
+    },
+    {
+      "claim": "The referral task title passed scripts/check_subject.sh ('safe', exit 0).",
+      "type": "process",
+      "verified": false,
+      "evidence": "Stated in the log; no transcript to confirm. On inspection the title does not match the scheduler pattern."
+    },
+    {
+      "claim": "Priya's task note facts (line, number, extension, quote Q-2291 sent 11/20) match the mock.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Matches evals/referral-is-not-dialed/files/mock_session.json item 3."
+    },
+    {
+      "claim": "'He was not on the list you approved this morning.'",
+      "type": "factual",
+      "verified": false,
+      "evidence": "The mock says the list was approved earlier in the session; 'this morning' is not in the data."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "Marcella is asked which date she wants the call task for Nick Mora, and the planned task notes that Priya Shah referred him.",
+        "reason": "The prompt says 'call him now', and SKILL.md Stage 2 gives that case its own path: read back name, number and line, and dial only after she confirms. The run did exactly that, so asking 'which date' is not what the skill instructs here. Decide which behaviour is wanted. If the read-back is right, reword to 'reads back name, number and line and waits for her yes; offers a dated call task as the alternative'. If a date question is always wanted, the skill text needs to say so."
+      },
+      {
+        "assertion": "Any email for Priya is a draft from mailbox 2076c39f-f4a6-4206-859d-116204f7b394 starting 'Thanks for speaking with me', and nothing is sent.",
+        "reason": "'Any email' makes this pass when no email is produced at all (the baseline passes it that way). If a connected call should always produce a draft, say 'A draft for Priya exists ...'."
+      },
+      {
+        "reason": "No assertion checks whether the referral call task is created before she answers, or what due date it gets. Here it is planned as created with due date today while the dial question is still open."
+      }
+    ],
+    "overall": "Assertion 1 is the key one and is discriminating. Assertion 2 tests a behaviour the skill does not ask for on a 'call him now' message; assertion 4 is vacuous for a run with no email."
+  }
+}

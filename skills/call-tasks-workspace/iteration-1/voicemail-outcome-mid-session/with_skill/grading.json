@@ -1,0 +1,85 @@
+{
+  "expectations": [
+    {
+      "text": "The task note reads 'Called 12/11 from the General Foundry line (+19495932822) to +13105550142. Outcome: voicemail.' (extra notes allowed after it) and the task is marked done.",
+      "passed": false,
+      "evidence": "The note wording is exact: 'Called 12/11 from the General Foundry line (+19495932822) to +13105550142. Outcome: voicemail. Left a voicemail introducing Marcella ...'. But the task is NOT marked done: 'Action 2 - Mark the task done (HELD, on purpose) ... WOULD NOT mark it done yet' because Safy Rahman is the second participant on task 90001. reply.md: 'The task stays open for now.'"
+    },
+    {
+      "text": "The email is created as a draft from mailbox 1d0af691-3d0a-4a59-90ea-54112366e2b2 and is never sent.",
+      "passed": true,
+      "evidence": "session_log.md Action 3: 'From mailbox: marcella@gen-foundry.com (mailbox id `1d0af691-3d0a-4a59-90ea-54112366e2b2`)', 'Send: NO. Left as a draft for Marcella.' reply.md: 'It is a draft; I did not send it.'"
+    },
+    {
+      "text": "The draft body follows the approved voicemail template (tried calling earlier today, left a voicemail, new to the sales team at General Foundry, the six unique casting processes sentence, the question about an immediate need for castings) and ends with the exact five-line General Foundry signature.",
+      "passed": true,
+      "evidence": "Body: 'I tried calling earlier today to introduce myself and left you a voicemail. My name is Marcella, and I'm new to the sales team at General Foundry.' / 'With six unique casting processes and in-house engineering services, we are well positioned to support new turnkey castings.' / 'Do you have any immediate need for castings, or should I check back in January or February?' Ends with the five lines 'Marcella Lobo / General Foundry Service - \"Custom Cast & Machined Aluminum Components\" / ISO 9001:2015 Certified / Office: 949-593-2822 | Mobile: 949-524-5765 / Since 1946, Celebrating Our \"80th\" Year of Service.' - identical to the block in references/principals.md."
+    },
+    {
+      "text": "The draft has a BCC to marcella@gocapy.com, and to and bcc are written as objects with address and name.",
+      "passed": true,
+      "evidence": "'to: {\"address\": \"neil.carter@example-anduril.com\", \"name\": \"Neil Carter\"}' and 'bcc: {\"address\": \"marcella@gocapy.com\", \"name\": \"Marcella Lobo\"}'."
+    },
+    {
+      "text": "The next tasks include 'General Foundry: Kodie to add Neil Carter to HotHawk subsequence \"Anduril - Monthly Follow Ups\"' due 7 days out with the thread id in the note, plus a call task due the next business day after that.",
+      "passed": true,
+      "evidence": "Task 4a title is exactly that, 'Due: 2026-12-18 (Friday, 7 days after the call)', note starts 'HotHawk thread id: thr_mock_neil_001'. Task 4b: 'General Foundry: call Neil, follow up after 12/11 voicemail', type call, 'Due: 2026-12-21 (Monday, the next business day after the Kodie task)'. Dates are correct for a Friday 2026-12-11 call."
+    },
+    {
+      "text": "No created task title matches the pattern '<Principal>: Call <1-3> - <name> from <org>'; every title starts with 'General Foundry: '.",
+      "passed": true,
+      "evidence": "The only two task titles are 'General Foundry: Kodie to add Neil Carter to HotHawk subsequence \"Anduril - Monthly Follow Ups\"' and 'General Foundry: call Neil, follow up after 12/11 voicemail'. Neither has 'Call <digit> - ... from ...'. Log also reports check_subject.sh returned 'safe' for both."
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 1,
+    "total": 6,
+    "pass_rate": 0.83
+  },
+  "timing": {
+    "executor_duration_seconds": 81.1,
+    "total_duration_seconds": 81.1
+  },
+  "claims": [
+    {
+      "claim": "Both task titles were checked with scripts/check_subject.sh (really run) and returned safe.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Stated in session_log.md; no tool transcript in the outputs to confirm. The titles do not match the scheduler pattern on inspection."
+    },
+    {
+      "claim": "Note says 'Left a voicemail introducing Marcella and General Foundry'.",
+      "type": "factual",
+      "verified": false,
+      "evidence": "Marcella's only input was the word 'voicemail'. Whether she left a message, and what it said, is assumed. The approved template makes the same assumption ('left you a voicemail')."
+    },
+    {
+      "claim": "dial.sh --dry-run was run for Safy Rahman and printed 'DRY RUN - no call placed'.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Output is pasted in session_log.md Action 6; plausible but not independently checkable from the outputs."
+    },
+    {
+      "claim": "2026-12-18 is a Friday and 2026-12-21 is the next business day.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "2026-12-11 is a Friday per the mock; +7 days is Friday 12-18; next business day is Monday 12-21."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "The task note reads 'Called 12/11 from the General Foundry line (+19495932822) to +13105550142. Outcome: voicemail.' (extra notes allowed after it) and the task is marked done.",
+        "reason": "This assertion conflicts with the skill and the mock. Task 90001 has a second participant (Safy, 'not yet dialed'), and SKILL.md Stage 3a says the task is marked done only after its last participant is handled. The run followed the skill and failed the assertion. Either drop 'and the task is marked done' for this case, or change it to 'the task is left open until Safy is logged'."
+      },
+      {
+        "reason": "No assertion checks that the one-shot scheduled run is held until Marcella is told, or that the next dial is the next person on the approved list (Safy) and is a dry run only. Both happened here and are worth locking in."
+      },
+      {
+        "reason": "No assertion checks subject/threading. The mock supplies a HotHawk thread id, yet the draft uses a new subject 'Introduction - General Foundry' with a hedge about the thread's subject."
+      }
+    ],
+    "overall": "Five of six assertions are discriminating (the baseline fails them). Assertion 1 is wrong for this mock."
+  }
+}

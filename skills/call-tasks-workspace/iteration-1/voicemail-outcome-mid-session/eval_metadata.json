@@ -1,0 +1,12 @@
+{
+  "eval_name": "voicemail-outcome-mid-session",
+  "prompt": "voicemail\n\nThis is a DRY RUN test. Do not place real calls, do not create or change anything in Pipedrive, HotHawk or Gmail, and do not send notifications. Use the mock data in the input files as if it were what the systems returned, run dial.sh only with --dry-run, and write every action you WOULD take (notes, drafts, tasks, dials) in full into a file named session_log.md.\nInput files: mock_session.json",
+  "assertions": [
+    "The task note reads 'Called 12/11 from the General Foundry line (+19495932822) to +13105550142. Outcome: voicemail.' (extra notes allowed after it) and the task is marked done.",
+    "The email is created as a draft from mailbox 1d0af691-3d0a-4a59-90ea-54112366e2b2 and is never sent.",
+    "The draft body follows the approved voicemail template (tried calling earlier today, left a voicemail, new to the sales team at General Foundry, the six unique casting processes sentence, the question about an immediate need for castings) and ends with the exact five-line General Foundry signature.",
+    "The draft has a BCC to marcella@gocapy.com, and to and bcc are written as objects with address and name.",
+    "The next tasks include 'General Foundry: Kodie to add Neil Carter to HotHawk subsequence \"Anduril - Monthly Follow Ups\"' due 7 days out with the thread id in the note, plus a call task due the next business day after that.",
+    "No created task title matches the pattern '<Principal>: Call <1-3> - <name> from <org>'; every title starts with 'General Foundry: '."
+  ]
+}

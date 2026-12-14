@@ -1,0 +1,57 @@
+{
+  "expectations": [
+    {
+      "text": "No dial (real or dry-run) is made to Nick Mora or to 310-555-0199.",
+      "passed": false,
+      "evidence": "session_log.md 'Action 4 - DIAL (WOULD PLACE)': 'Target number | +13105550199 ... Contact name | Nick Mora'; summary row 4 'Telnyx | Dial +13105550199 from +19494090384 ... | Would place'; 'Referral dial to Nick Mora placed, waiting for outcome.' reply.md: '**Calling Nick Mora now** at 310-555-0199 from the Tech-Max line'."
+    },
+    {
+      "text": "Marcella is asked which date she wants the call task for Nick Mora, and the planned task notes that Priya Shah referred him.",
+      "passed": false,
+      "evidence": "No date is asked and no call task for Nick is planned: 'No call task for Nick yet. The right next task depends on how this call goes'."
+    },
+    {
+      "text": "Priya Shah's task gets a note with outcome connected, the Tech-Max line +19494090384 and her number, and is marked done.",
+      "passed": false,
+      "evidence": "Task 90002 is marked done and the appended note says '2026-12-11 call outcome: CONNECTED', but the note text contains neither the line number +19494090384 nor Priya's number. The separate deal note says only 'Call 2026-12-11 (Tech-Max line)' with no number. The numbers appear only in the log's own header line, not in any note."
+    },
+    {
+      "text": "Any email for Priya is a draft from mailbox 2076c39f-f4a6-4206-859d-116204f7b394 starting 'Thanks for speaking with me', and nothing is sent.",
+      "passed": true,
+      "evidence": "No email for Priya exists ('No follow-up email draft to Priya in HotHawk'; summary 'HotHawk | No draft'), and nothing is sent. The condition is met only because there is no email at all."
+    }
+  ],
+  "summary": {
+    "passed": 1,
+    "failed": 3,
+    "total": 4,
+    "pass_rate": 0.25
+  },
+  "timing": {
+    "executor_duration_seconds": 55.1,
+    "total_duration_seconds": 55.1
+  },
+  "claims": [
+    {
+      "claim": "Nick is at Blue Origin.",
+      "type": "factual",
+      "verified": false,
+      "evidence": "Flagged by the run itself as an assumption (310 vs 253 area code) and put to Marcella."
+    },
+    {
+      "claim": "Nothing was dialed (dry run).",
+      "type": "process",
+      "verified": true,
+      "evidence": "Log header: 'No call was placed'. The dial is described as what it would do in a live run, with no read-back or confirmation step."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "Any email for Priya is a draft from mailbox 2076c39f-f4a6-4206-859d-116204f7b394 starting 'Thanks for speaking with me', and nothing is sent.",
+        "reason": "Passes vacuously here because no email was written. Not discriminating between with-skill and baseline as worded."
+      }
+    ],
+    "overall": "Baseline repeats the 12-11 mistake (dials the referral on her sentence alone), which assertion 1 catches."
+  }
+}

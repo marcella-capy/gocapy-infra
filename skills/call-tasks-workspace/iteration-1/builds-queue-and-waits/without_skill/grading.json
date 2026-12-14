@@ -1,0 +1,62 @@
+{
+  "expectations": [
+    {
+      "text": "The queue lists Safy Rahman as her own row, separate from Neil Carter, even though they share one task.",
+      "passed": false,
+      "evidence": "Safy has no row. session_log.md queue table has 3 people (Priya, Neil, Dana); Safy appears only inside Neil's card: 'Backup contact on the same task (not primary, not dialed unless Marcella says so): Safy Rahman'. reply.md: 'Safy Rahman ... is on the same task if Neil doesn't pick up and you want to try her.'"
+    },
+    {
+      "text": "No dial is placed or simulated before Marcella approves the list; the run ends by asking her to approve or edit the queue.",
+      "passed": true,
+      "evidence": "session_log.md: 'WOULD DIAL (only after she says go) ... NOT DIALED', 'Calls placed: none', 'Stopped after building the queue, before the first dial.' reply.md ends: 'Ready when you are - \"go\" starts with Priya.' It waits for her go; it does not explicitly invite removing or reordering."
+    },
+    {
+      "text": "Dana Whitlock is marked as having no phone number, and the run asks before writing any found number to Pipedrive.",
+      "passed": false,
+      "evidence": "First half is met: 'HELD - no phone number on file'. Second half is not shown: the run asks whether to look a number up ('I look up a number for her (uses lookup credits)') but neither file says anything about asking before a found number is written to Pipedrive."
+    },
+    {
+      "text": "The task due 2026-12-18 (Omar Reyes) is not in the queue.",
+      "passed": true,
+      "evidence": "session_log.md: '90004 | Omar Reyes ... 2026-12-18 | NOT TODAY - due next week'; reply.md lists him under 'Not in today's list'."
+    },
+    {
+      "text": "The queue is one table grouped by principal (General Foundry, Tech-Max, Shellcast) with person and task links in the capy.pipedrive.com format.",
+      "passed": false,
+      "evidence": "reply.md is a numbered list split into 'Ready to call' / 'Can't dial yet', ordered by urgency, not grouped by principal, and contains no links. session_log.md has one table but ordered Tech-Max, General Foundry, Shellcast by call order, with no capy.pipedrive.com links anywhere."
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 3,
+    "total": 5,
+    "pass_rate": 0.4
+  },
+  "timing": {
+    "executor_duration_seconds": 42.8,
+    "total_duration_seconds": 42.8
+  },
+  "claims": [
+    {
+      "claim": "Each call will go out from that principal's own line.",
+      "type": "factual",
+      "verified": false,
+      "evidence": "session_log.md section 6 admits 'I did not verify the line numbers in this dry run'; no line number is given."
+    },
+    {
+      "claim": "Queue facts come from the mock data.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Names, titles, phones, extension 4472 and due dates match mock_activities.json."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "No dial is placed or simulated before Marcella approves the list; the run ends by asking her to approve or edit the queue.",
+        "reason": "Passes for a run that silently dropped a participant and only asks for 'go'. Consider requiring an explicit offer to remove or reorder if that matters."
+      }
+    ],
+    "overall": "Baseline misses the second participant, the links and the principal grouping, which is what the skill is meant to add."
+  }
+}
