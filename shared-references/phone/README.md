@@ -86,7 +86,7 @@ Read-only debug stages, both token-guarded and safe to hit any time:
 ## Outbound click-to-call bridge (2026-12-11)
 
 `outbound-bridge.index.ts` is the reviewable copy of the second function on the same
-Supabase project, `outbound-bridge`. It serves the `call-tasks` skill: Telnyx rings
+Supabase project, `outbound-bridge`. It serves the Kodie Duet skill (folder `call-tasks`): Telnyx rings
 Marcella's cell, then this function tells Telnyx to dial the contact with the principal's
 line as caller ID. It cannot start a call by itself and it never touches inbound routing.
 

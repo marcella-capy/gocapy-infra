@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: handed-over-email-call-first
+expected_outcome: |
+  Full run ("start my daily tasks"). The queue holds Andrew's handed-over EMAIL task "approach for GF" (he has a phone, New Jersey) and Kim's call task (California). The table asks "call first?" on Andrew's email row and lists Andrew before Kim (East Coast first). After she says call Andrew: a NEW task of type call is created for him (same person/org, title "General Foundry: call Andrew, ..." that passes check_subject), the email task stays open. After "voicemail": the call task gets a note, done and Outcome = 201 Left voicemail in the same update; a voicemail email draft is written for the email task (not sent); no 7-day call task is created yet. After "I sent Andrew's": the email task is closed (note, no Outcome) and ONE touch-base task of type call is created 7 days out.
+context:
+  scaffold_script: place-files.sh

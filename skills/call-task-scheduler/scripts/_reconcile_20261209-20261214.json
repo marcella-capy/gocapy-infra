@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-09",
+  "date_end": "2026-12-14",
+  "done_calls": 32,
+  "to_subscribe": [
+    {
+      "person_id": 102177,
+      "principal": "lnp",
+      "first_name": "Michelle",
+      "last_name": "Li",
+      "email": "mli@relativityspace.com",
+      "company_name": "Relativity Space",
+      "phone": "626-641-1909",
+      "title": "Structure Vehicle Supply Chain",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 111232
+    }
+  ],
+  "skipped": []
+}

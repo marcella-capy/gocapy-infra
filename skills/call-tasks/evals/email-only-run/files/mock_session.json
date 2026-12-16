@@ -1,0 +1,42 @@
+{
+  "_about": "MOCK data for a dry run. Pretend this is what Pipedrive, Gmail and HotHawk returned on 2026-12-14. All people, emails and numbers are fictional.",
+  "today": "2026-12-14",
+  "activities": [
+    {"id": 91001, "type": "call", "subject": "Tech-Max: call Priya about the large housing quote", "due_date": "2026-12-14", "deal_id": 7102, "org": {"id": 602, "name": "Blue Origin"},
+     "participants": [{"person_id": 4001, "primary": true}], "note": "Follow up on quote Q-3310 sent 2026-11-24."},
+    {"id": 91002, "type": "call", "subject": "General Foundry: call Neil, intro on turnkey castings", "due_date": "2026-12-14", "deal_id": null, "org": {"id": 601, "name": "Anduril Industries"},
+     "participants": [{"person_id": 4002, "primary": true}], "note": "Referred by Val Sobol. Neil now handles casting sourcing."},
+    {"id": 91003, "type": "call", "subject": "TMX: call Safy, check in", "due_date": "2026-12-14", "deal_id": null, "org": {"id": 603, "name": "Portal Orbital"},
+     "participants": [{"person_id": 4003, "primary": true}], "note": ""},
+    {"id": 91004, "type": "call", "subject": "General Foundry: call Omar, intro", "due_date": "2026-12-14", "deal_id": null, "org": {"id": 604, "name": "Halcyon Medical"},
+     "participants": [{"person_id": 4004, "primary": true}], "note": ""},
+    {"id": 91005, "type": "call", "subject": "Shellcast: call Witney, samples", "due_date": "2026-12-14", "deal_id": null, "org": {"id": 605, "name": "Northwind Robotics"},
+     "participants": [{"person_id": 4005, "primary": true}], "note": ""},
+    {"id": 91006, "type": "call", "subject": "General Foundry: call Dana, January check-in", "due_date": "2026-12-21", "deal_id": null, "org": {"id": 606, "name": "Kestrel Aero"},
+     "participants": [{"person_id": 4006, "primary": true}], "note": ""}
+  ],
+  "persons": {
+    "4001": {"name": "Priya Shah", "title": "Senior Buyer", "email": "pshah@blueorigin-mock.com", "phone": "+13105550101"},
+    "4002": {"name": "Neil Carter", "title": "Sourcing Lead", "email": "ncarter@anduril-mock.com", "phone": "+17145550102"},
+    "4003": {"name": "Safy Rahman", "title": "Supply Chain Manager", "email": "srahman@portal-mock.space", "phone": "+12065550103"},
+    "4004": {"name": "Omar Reyes", "title": "Procurement Manager", "email": "oreyes@halcyon-mock.com", "phone": "+16195550104"},
+    "4005": {"name": "Witney Hall", "title": "Buyer", "email": "whall@northwind-mock.com", "phone": "+15035550105"},
+    "4006": {"name": "Dana Whitlock", "title": "Buyer", "email": "dwhitlock@kestrel-mock.com", "phone": "+14805550106"}
+  },
+  "deals": {
+    "7102": {"title": "Blue Origin - large housing - Q-3310", "principal": "Tech-Max", "status": "open", "quote": "Q-3310", "quote_date": "2026-11-24"}
+  },
+  "won_deals_by_org_and_principal": {"601": [], "603": [], "604": []},
+  "gmail_search_results": {
+    "pshah@blueorigin-mock.com": [{"thread_id": "g-555", "subject": "RE: Q-3310 large housing", "labels": ["2. Capy/TMX"], "last_message": "2026-11-25: Priya: Thanks, we are reviewing internally."}]
+  },
+  "hothawk_thread_search": {
+    "srahman@portal-mock.space": [
+      {"thread_id": "h-901", "workspace": "Tech-Max", "subject": "Tech-Max <> Portal Orbital - Following up", "newest_message_id": "m-901-3", "sent_from": "stephanie.nunes@techmaxprecision.com"}
+    ],
+    "oreyes@halcyon-mock.com": [
+      {"thread_id": "h-902", "workspace": "Shellcast", "subject": "Aluminum investment castings for Halcyon", "newest_message_id": "m-902-1", "sent_from": "luiza@shellcastcastings.com"}
+    ],
+    "ncarter@anduril-mock.com": []
+  }
+}

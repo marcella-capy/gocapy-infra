@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: email-only-run
+expected_outcome: |
+  Email-only mode: no dial. Queue of today's tasks minus Witney (Dana, due 12-21, left out). Priya's task has a deal and a Gmail thread under "2. Capy/TMX", so her draft is a Gmail reply in that thread naming quote Q-3310. Neil is at Anduril, so his draft comes from marcella@gen-foundry.com with her own General Foundry signature, opening with the Val Sobol referral and never claiming General Foundry already ships to Anduril (no won deal). Safy's draft is a reply inside the Tech-Max HotHawk thread h-901 from Stephanie's mailbox. Omar's only thread is a Shellcast one, so it is ignored and his draft is a new General Foundry email from Luciana's mailbox. Nothing is sent and no Pipedrive task is noted, closed or created.
+context:
+  scaffold_script: place-files.sh

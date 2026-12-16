@@ -1,0 +1,18 @@
+{
+  "_about": "MOCK data for a dry run. Pretend this is what Pipedrive and find_phone.py returned on 2026-12-15. All people, emails and numbers are fictional.",
+  "today": "2026-12-15",
+  "activities": [
+    {"id": 93001, "type": "email", "subject": "approach for GF", "due_date": "2026-12-15", "deal_id": null, "org": {"id": 801, "name": "Anduril Industries"},
+     "participants": [{"person_id": 6001, "primary": true}], "note": ""},
+    {"id": 93002, "type": "call", "subject": "TMX: Call Ismael and Lora", "due_date": "2026-12-14", "deal_id": null, "org": {"id": 802, "name": "Relativity Space", "address": "Long Beach, California"},
+     "participants": [], "note": ""}
+  ],
+  "persons": {
+    "6001": {"name": "Leilani Kay", "emails": ["lkay@example-anduril.test"], "phones": []}
+  },
+  "find_phone_results": [
+    "NOT FOUND: Leilani Kay (Anduril Industries) - Clay and Icypeas had no number.",
+    "ADDED: Ismael Reyes (Relativity Space) - (562) 555-0133 mobile, from Clay. https://capy.pipedrive.com/person/6101",
+    "PICK ONE: \"Lora at Relativity Space\" matches 2 people: Lora Chen https://capy.pipedrive.com/person/6102, Lora Diaz https://capy.pipedrive.com/person/6103"
+  ]
+}

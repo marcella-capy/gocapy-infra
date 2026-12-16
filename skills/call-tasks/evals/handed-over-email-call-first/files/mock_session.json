@@ -1,0 +1,16 @@
+{
+  "_about": "MOCK data for a dry run. Pretend this is what Pipedrive returned on 2026-12-15 at 14:00 Pacific. All people, emails and numbers are fictional.",
+  "today": "2026-12-15",
+  "activities": [
+    {"id": 92001, "type": "email", "subject": "approach for GF", "due_date": "2026-12-15", "deal_id": null, "org": {"id": 701, "name": "Anduril Industries"},
+     "participants": [{"person_id": 5001, "primary": true}], "note": ""},
+    {"id": 92002, "type": "call", "subject": "Tech-Max: call Kim about the bracket quote", "due_date": "2026-12-12", "deal_id": 7201, "org": {"id": 702, "name": "Vela Aerospace", "address": "Torrance, California"},
+     "participants": [{"person_id": 5002, "primary": true}], "note": ""}
+  ],
+  "persons": {
+    "5001": {"name": "Andrew Kole", "emails": ["akole@example-anduril.test"], "phones": [{"label": "mobile", "value": "(551) 555-0147"}]},
+    "5002": {"name": "Kim Ortiz", "emails": ["kortiz@example-vela.test"], "phones": [{"label": "work", "value": "(310) 555-0190"}]}
+  },
+  "gmail_threads": [],
+  "hothawk_threads": []
+}

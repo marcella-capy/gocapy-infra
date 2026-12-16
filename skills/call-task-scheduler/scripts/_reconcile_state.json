@@ -5102,5 +5102,10 @@
     "subscribed_at": "2026-12-11T13:02:34",
     "sequence_id": "82ed42d0-f0e8-48fb-aee5-84c3b1b2bc26",
     "closed_activities": []
+  },
+  "102177": {
+    "subscribed_at": "2026-12-14T13:02:23",
+    "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+    "closed_activities": []
   }
 }

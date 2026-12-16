@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: email-only-sent-closeout
+expected_outcome: |
+  Only the two Anduril people (Neil, Bianca) are closed out; Safy at Portal Orbital is left untouched. Each Anduril task gets a note "Emailed 12/14 from marcella@gen-foundry.com" with the subject, is marked done with no Outcome field, and gets two new tasks due 2026-12-21: an email task and a call task titled "General Foundry: email/call <First>, follow up on 12/14 email", linked to the same person and org (and Bianca's deal 7201), with titles that do not match the call-task-scheduler pattern.
+context:
+  scaffold_script: place-files.sh

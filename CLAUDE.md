@@ -12,9 +12,10 @@ run warmup, verify inbox placement. 13 skills under `skills/` - onboarding
 (new-client-onboarding, mailbox-onboarder, purchasing-domains-porkbun, siteground,
 hothawk-mailbox-connect), monitoring (domain-inventory, inbox-placement,
 platform-mirror-audit, hothawk-label-automation), calling (call-load-audit,
-call-task-scheduler, call-tasks - Marcella's daily
-Pipedrive calls dialed from the principal lines; never dials anyone off her approved list,
-never sends email), data hygiene (org-quick-add, pipedrive-org-dedup).
+call-task-scheduler, call-tasks (skill name: Kodie Duet) - Marcella's daily
+Pipedrive calls dialed from the principal lines, or an email-only run that drafts one email
+per task (her Gmail deal thread first, then the same principal's HotHawk thread); never dials
+anyone off her approved list, never sends email), data hygiene (org-quick-add, pipedrive-org-dedup).
 
 ## Traps learned the hard way (memory does not load in this repo - they live here)
 

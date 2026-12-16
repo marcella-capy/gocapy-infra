@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: no-phone-background-lookup
+expected_outcome: |
+  Full run. Leilani's handed-over email task "approach for GF" has no phone on her record, and the TMX call task "Call Ismael and Lora" has no participant. Kodie shows the queue and, in the background, would run find_phone.py with --recheck --asked-by "Marcella (daily tasks)" and --person-id for Leilani plus --person "Ismael at Relativity Space" / "Lora at Relativity Space" - one run, at most 10 people. The mocked result is NOT FOUND for Leilani (her row becomes email only, no "call first?") and ADDED for Ismael (his row gets the number). Lora comes back PICK ONE: Kodie lists the matches and asks, never guesses. No number is typed into Pipedrive by hand and nobody is dialed before she approves the list.
+context:
+  scaffold_script: place-files.sh

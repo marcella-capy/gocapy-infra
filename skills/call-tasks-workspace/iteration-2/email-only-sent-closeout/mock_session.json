@@ -1,0 +1,14 @@
+{
+  "_about": "MOCK data for a dry run. Earlier in this session (2026-12-14) Kodie ran email-only mode and saved these drafts. All people, emails and numbers are fictional.",
+  "today": "2026-12-14",
+  "drafts_made_this_session": [
+    {"activity_id": 92001, "person_id": 5001, "name": "Neil Carter", "org": {"id": 701, "name": "Anduril Industries"}, "principal": "General Foundry", "deal_id": null, "phone": "+17145550102", "mailbox": "marcella@gen-foundry.com", "subject": "Val Sobol suggested I reach out"},
+    {"activity_id": 92002, "person_id": 5002, "name": "Bianca Lee", "org": {"id": 701, "name": "Anduril Industries"}, "principal": "General Foundry", "deal_id": 7201, "phone": "+17145550107", "mailbox": "marcella@gen-foundry.com", "subject": "Aluminum castings for Barracuda"},
+    {"activity_id": 92003, "person_id": 5003, "name": "Safy Rahman", "org": {"id": 703, "name": "Portal Orbital"}, "principal": "Tech-Max", "deal_id": null, "phone": "+12065550103 ext 210", "mailbox": "stephanie.nunes@techmaxprecision.com", "subject": "Re: Tech-Max <> Portal Orbital - Following up"}
+  ],
+  "open_activities_now": [
+    {"id": 92001, "subject": "General Foundry: call Neil, intro", "done": false},
+    {"id": 92002, "subject": "General Foundry: call Bianca, Barracuda", "done": false},
+    {"id": 92003, "subject": "TMX: call Safy, check in", "done": false}
+  ]
+}
