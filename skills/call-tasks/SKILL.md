@@ -105,6 +105,24 @@ she sees when she makes a task). Re-read `/activityTypes` if a type is refused.
 | clock | Reply Task (`reply_task1`) | Emails |
 
 Tasks this skill CREATES use only `call` (a call) or `email` (an email) - never another type.
+Exception: her own to-dos (below) use type `task`.
+
+**Her own to-dos go on HER person record** (Marcella 2026-12-18). When she asks for a task that
+is not for a buyer, person or deal - a future activity for herself to do something for a
+principal or for Capy ("start warm-up for Workplace", "finish the Intel doc") - create it as
+type `task`, owner 22638704, with the person "Marcella Lobo (My Tasks)"
+(https://capy.pipedrive.com/person/102446, person id 102446) as the primary participant.
+Title starts with the principal, or `Capy:` for Capy's own work. No org and no deal unless she
+names one. The time-off rule applies (`references/time-off.md`).
+
+**Gmail label `1. Funnel/My Tasks` = email-to-task** (Marcella 2026-12-18). Every thread with
+that label is a to-do for her: read it and create ONE task per thread on person 102446 as
+above, with the email's gist and any link in the note. Check her open tasks on 102446 first
+and skip a thread that already has one (the label stays on the thread). Due date = the date
+she gives or that the email states ("before vacation" = her last workday before it); when
+there is none, ask, or use the next workday and say so. A label hit that is really about a
+buyer (e.g. a forwarded positive reply from a prospect) is NOT her own to-do: show it to her
+and ask before creating anything.
 
 **Email tasks: it all depends on the phone number** (Marcella 2026-12-15; many tasks were
 handed to her as type Email, e.g. "approach for GF" / "reapproach for GF"). Calling before
@@ -120,6 +138,20 @@ emailing is her preferred workflow, and "a call is always followed by an email":
 
 ## Stage 1 - Build the queue and get approval
 
+0. **FIRST STEP, before anything else: show her EVERY task on her list** (Marcella 2026-12-16:
+   "show me every task on my list before we get started - that should be the first step").
+   Right after the pull in step 1, and before any phone lookup, Gmail search, ruling or dial,
+   post one plain numbered list of ALL her open tasks due today or overdue - every one, none
+   filtered out, none merged: task link, person, company, due, what the task says. Say how
+   many more are due later. ALWAYS this exact table, every time, never a different layout
+   (Marcella 2026-12-16 "why are you changing formats?"): opening line "Here is every open
+   task due today or earlier. There are N, plus M more due later." then columns
+   `# | Task | Person | Company | Due | What it says` - Task = the type word (call / email)
+   linked to the task; Person linked to the person page; Due = "today" or "overdue N days";
+   What it says = the task subject, plus a short italic status note when there is one;
+   rows grouped by company (same company together), Blue Origin first. Only then build the detailed queue (steps 2-7). Re-show the
+   current full list whenever she asks or a session resumes, and never start dialing from a
+   list she has not seen in this session.
 1. Pull her open tasks: `getActivities owner_id=22638704 done=false`, then keep the ones due
    today or earlier. Do not use filter 5534 - through the API it returns only done
    activities, so the queue comes back empty or wrong.
@@ -192,7 +224,7 @@ emailing is her preferred workflow, and "a call is always followed by an email":
      org search found her at once. `PICK ONE` -> show her the matches; never guess. When she
      says to split such a task, create one call task per person and close the shared one
      with a note naming the two new tasks.
-   - It looks in FullEnrich first (Marcella 2026-12-15), then Clay, then Icypeas, and ADDS a
+   - It looks in Clay first, then FullEnrich for whoever Clay missed (Marcella 2026-12-16), then Icypeas, and ADDS a
      found mobile to the person live (never changes or removes a number), and costs 10
      (FullEnrich) / about 11 (Clay) / 20 (Icypeas) credits per number found - a person with no number is tried again on every daily run.
    - Update the table when it finishes: `ADDED` -> phone filled in + "call first?";
@@ -219,6 +251,25 @@ always, Blue Origin drafts are never sent by Kodie.
 
 Decide in this order, per person. Stop at the first hit.
 
+0. **The thread on file wins** (Marcella 2026-12-16: recurring follow-ups must stay in ONE
+   conversation). If the task note has a `Thread:` line (written by Stage 3E, see "Thread on
+   file" below), reply in THAT thread from the mailbox on its `Mailbox:` line. Check it first:
+   read the thread (`get_thread` for Gmail, `threads_messages_get` for HotHawk); it must
+   include this person's address and, for HotHawk, sit in this principal's workspace. If the
+   check fails (thread gone, other person, other principal), fall back to steps 1-3 and say so
+   in the "check before sending" notes. A thread she names in the request still beats it.
+   Blue Origin: a `Thread:` line pointing at her Gmail counts as the deal thread.
+   **ASTRANIS = GMAIL TOO (Marcella 2026-12-16: "use gocapy email for Astranis emails").** Same handling as Anduril below.
+   **ANDURIL = GMAIL, ALWAYS (Marcella 2026-12-16).** Every email to an Anduril contact, any
+   principal (General Foundry first), is a draft in HER gocapy Gmail (marcella@gocapy.com),
+   never HotHawk and never a `marcella@<principal domain>` mailbox: Anduril's supplier system
+   has her under gocapy.com, and on 12-16 Ward Combs would not send an RFQ package to her
+   gen-foundry address because the domain did not match. Reply in an existing Gmail thread
+   with that person when there is one, else a new Gmail draft. `includeSignature: true` adds
+   NOTHING (no default Gmail signature is set) - write her SAVED Gmail signature template for
+   that principal into the HTML yourself (see "Signatures" below).
+   An old HotHawk `Thread:` line on an Anduril task is ignored for this reason (say so in the
+   "check before sending" notes). Steps 1-3 below are for everyone else.
 1. **The task has a Pipedrive deal -> look in her Gmail first.** Search her gocapy Gmail
    (`search_threads`) for the contact's email address(es) under the label
    `1. Funnel/New-Deal` OR the principal's `2. Capy/<label>` label (label per principal in
@@ -245,16 +296,55 @@ Decide in this order, per person. Stop at the first hit.
 |---|---|---|
 | After a call (voicemail / connected template) | `marcella@<principal domain>` | Hers |
 | Email task (full run or email-only mode) | The mailbox the LAST email went from, when the task note names it (Stage 3E follow-ups do); otherwise the principal's rep (Stephanie for Tech-Max, Luciana for General Foundry, Luiza for Shellcast...) | That mailbox's owner's |
-| Anyone at Anduril, either mode | Always `marcella@<principal domain>` | Hers |
+| Anyone at Astranis, either mode (Marcella 2026-12-16: "use gocapy email for Astranis emails") | Same as Anduril: her gocapy Gmail (marcella@gocapy.com), never HotHawk; reply in the existing Gmail thread (Jon's "Tech-Max Machine - Gen 2 Panel Machine Shop Introduction" chain) when there is one | Her Gmail signature |
+| Anyone at Anduril, either mode | NOT HotHawk: her gocapy Gmail (marcella@gocapy.com), see "ANDURIL = GMAIL" above (2026-12-16; was `marcella@<principal domain>`) | Her Gmail signature |
 
-Her own signatures are in `go-capy-outreach/shared-references/marcella-signatures.md`
-(outreach repo), copied word for word; the rep mailboxes and rep signatures are in
-`references/principals.md`. A principal with no signature of hers on file (Shellcast today):
-end with "Marcella Lobo" and the principal name and tell her it is missing - never invent one.
+**Signatures** (Marcella 2026-12-16: "use the saved gmail signatures"). Every draft ends with
+a real signature - never stop at "Best regards,". Where to find it, in this order:
+1. **Gmail drafts (gocapy):** her saved Gmail template for that principal. The connector
+   cannot read Gmail signature settings, so copy it from one of her SENT gocapy emails for
+   that principal (`search_threads` `in:sent "Proudly representing"` + the principal name, then
+   `get_message` FULL_CONTENT). Tech-Max: "Marcella Lobo | Independent Sales Agent" / "D:
+   949-524-5765 | M: 224-727-9327" / "Proudly representing:" + Tech-Max logo (sent msg
+   1a267973a42d1e0e, image.png). Capy: msg 1a280fe933c059ff ("VP, Business Development and
+   Operations"). The logo must be an INLINE attachment (`cid:att0`) on `create_draft`;
+   `update_draft` cannot attach by file reference, so to add a signature to an existing draft
+   create a new one and delete the old. Phone numbers as plain text (Gmail turns tel: links
+   into javascript:void).
+2. **Her HotHawk marcella@ mailboxes:** `go-capy-outreach/shared-references/marcella-signatures.md`
+   (outreach repo), copied word for word.
+3. **Rep / BDR mailboxes, or when 1-2 have nothing:** the Google Doc "Signatures BDRS - with
+   media" (Drive id `1i2BTLSg6lGezm2Rd7_RvZcjZHInfbewo1Nuvmp8JjJ0`, `read_file_content`):
+   one row per principal (LNP Sofia Alvarez, Harvey Vogel Julia Brooks, General Foundry
+   Luciana Reis, Tech-Max Stephanie Nunes, Patriot Juliana Matos, ATW Karine Diaz, Shellcast
+   Luiza Campos, Franklin Camila Andrade, Alpha Grainger Diana Brunel, VRC Larissa Tavares).
+   Use only the TOP table; the table under "OLD VERSION DO NOT USE" is retired.
+Still nothing -> end with "Marcella Lobo" and the principal name and tell her it is missing -
+never invent one. Rep mailboxes per principal are in `references/principals.md`.
 
 A HotHawk draft's sender cannot be changed. If she asks for a different sender, delete the
 draft and recreate it from the right mailbox; if the delete fails, leave both and tell her
 (she may already have edited or sent it).
+
+### Thread on file (Marcella 2026-12-16)
+
+Every email that goes out leaves its thread on the person's tasks, so a follow-up that
+comes back every few weeks replies in the SAME conversation instead of guessing the newest
+one. Two lines, exactly this shape, at the end of the task note:
+
+```
+Thread: gmail <threadId>      (or: hothawk <threadId> ws <workspaceId>, or: unknown)
+Mailbox: <the address the last email went from>
+```
+
+- Written by Stage 3E on the closed task AND on the touch-base task (call or email type).
+- Copied forward, unchanged, onto every task made from a task that has them: the email task
+  created after a call (Stage 3b), a connected call's agreed-date task (3c), a referral or
+  wrong-number follow-up, a "move to <date>" re-create. A task note that already has them is
+  never stripped of them.
+- Read first by "Where a draft goes" step 0. A newer thread replaces the lines only when
+  Stage 3E confirms an email actually went in it.
+- `Thread: unknown` means search as usual (steps 1-3).
 
 ## Stage 2 - Dial, one person at a time, in list order
 
@@ -266,6 +356,13 @@ extension she has to key in herself.
 before she had the person page open and "it freaked me out"). Write the brief - with the
 person link `https://capy.pipedrive.com/person/<id>` on its first line - as a message to her
 FIRST, and only then run `dial.sh`. Never dial in the same step as, or ahead of, the brief.
+
+**The brief ENDS THE TURN** (Marcella 2026-12-16, after Witiney rang before the brief showed:
+"never call me without sharing the pipedrive page of the person you are calling"). Text
+written in the same turn as the `dial.sh` call is NOT on her screen when her phone rings - the
+`sleep 15` did not fix it. So: send the brief with the person link, end the turn, and run
+`dial.sh` only in the NEXT turn, after she says go / call / dial. This applies to every dial,
+including the first one of the session, a direct-line -> mobile second try, and a redial.
 
 **A quote to review = 15 seconds before the dial** (Marcella 2026-12-15: "give me 15
 seconds before calling so I can get the quote open on my end"). When the call is about a
@@ -309,9 +406,21 @@ bash scripts/dial.sh "<target E.164>" "<principal line>" "<contact name>"
 - Do not paste a ready-to-run dial command into a message or a log. Describe the call in
   words; a copied command places a real call.
 
-Then stop and wait for her to tell you how it went. Do not dial the next person until the
-current one is logged (12-15: Nick was dialed seconds before Rahul's log was written - log
-FIRST, then brief, then dial).
+Then stop and wait for her to tell you how it went. Do not dial the next person until her
+outcome for the current one is RECORDED in the running outcome list (below) - record first,
+then brief, then dial (12-15: Nick was dialed seconds before Rahul's outcome was written).
+
+**HOLD ALL WRITES UNTIL THE CALLS ARE DONE (Marcella 2026-12-16: "hold everything until I
+finish all calls --- add that as a rule for moving forward").** During the call block, an
+outcome is only recorded - one line per person in a running list in the chat AND in the
+session file `state/outcomes-<YYYY-MM-DD>.md` (so it survives a context reset): person, task
+ids, outcome, her notes, what to draft, next-task date. Write NOTHING to Pipedrive or Gmail
+between calls: no task closed, no Outcome field, no note, no draft, no next task. When she
+says the calls are done (or "log everything" / "now the emails"), run Stage 3 for every
+person in one pass, in list order, then show one summary. Exceptions (do these right away):
+a change she asks for in so many words ("move this task to tomorrow", "delete that task",
+"add a task for ..."), and a mid-session wrong-number second try. Never mix the two styles
+in one session.
 
 **She missed it / "try again" / "call him":** a redial of the SAME person on the same line.
 Run `hangup.sh` on the old call id first (a "Call has already ended" 90018 reply is harmless),
@@ -330,7 +439,7 @@ alone: read back the name, the number and which principal's line you would use, 
 only after she confirms. The read-back is what catches a misheard number or the wrong
 line before a stranger's phone rings.
 
-## Stage 3 - After each call
+## Stage 3 - After ALL the calls (batch; see "HOLD ALL WRITES" in Stage 2)
 
 Outcomes: **voicemail**, **connected** (with her notes), **no answer / no voicemail**,
 **wrong number**.
@@ -424,7 +533,8 @@ to be updated on the outcome field of the task". So every call is PAIRED with an
    the task to `call_logged`, `voicemail` or `unanswered_call`.
 2. **The email task** is the one she already had (handed-over "approach for ..." or any
    email task for that person). If the person had only a call task, create one now: type
-   `email`, due today, `<Principal>: email <First>, follow up on <M/D> call`. It stays OPEN
+   `email`, due today, `<Principal>: email <First>, follow up on <M/D> call` (copy the call
+   task's "Thread on file" lines into its note when it has them). It stays OPEN
    - it is the person's "next task" until the email goes.
 3. **The draft** for that email task (one per person) is written after the call, from the
    outcome: voicemail -> vm template, connected -> connected template, no answer -> the
@@ -434,6 +544,11 @@ to be updated on the outcome field of the task". So every call is PAIRED with an
    once BOTH tasks are done ONE touch-base task is created 7 days out (Stage 3E step 2).
 
 ### c. Next task (every call gets one)
+
+**Time off first (Marcella 2026-12-16: "you are adding tasks for days I am on vacation").**
+Before setting ANY due date - here, in Stage 3E, anywhere - read `references/time-off.md`.
+A date inside a time-off range moves to the first business day after it. At session start,
+also list her already-open tasks that fall inside an upcoming range and ask whether to move them.
 
 Voicemail and no answer: the next task is the open EMAIL task from "One person, call + email
 task"; the 7-day touch-base is made in Stage 3E once the email is sent. Do not also create a
@@ -454,7 +569,7 @@ Rules for every task:
 
 - The title starts with the principal name: `Tech-Max: ...`.
 - Keep the deal link and the org from the original task. Put the phone number and extension
-  in the note.
+  in the note, and copy the original task's "Thread on file" lines when it has them.
 - The title must not match `^(.+?): Call ([123]) - .+ from .+$` (for example
   `General Foundry: Call 2 - Smith from Anduril`). That exact shape is the trigger for the
   separate call-task-scheduler automation, which would sweep the person into a voicemail
@@ -462,6 +577,11 @@ Rules for every task:
   against the pattern before creating it.
 
 **Anduril contacts (General Foundry):**
+
+OPEN QUESTION (2026-12-16): Anduril emails now go from her gocapy Gmail (see "ANDURIL = GMAIL"),
+and a Gmail thread cannot join the HotHawk subsequence below. Until Marcella decides how the
+monthly follow-ups work for Gmail threads, do NOT create step 1's Kodie task for a Gmail
+thread - create only the call task (step 2) and ask her.
 
 1. Task `General Foundry: Kodie to add <Name> to HotHawk subsequence "Anduril - Monthly Follow Ups"`,
    due in 7 days, with the HotHawk thread id in the note. The subsequence id is
@@ -544,9 +664,19 @@ everyone else stays as it is.
 
 For each person she confirms:
 
+0. **Check it really went, and get the thread** (Marcella 2026-12-16). Gmail: `get_thread`
+   on the draft's thread - a message from her gocapy address dated today/after the draft,
+   not labelled DRAFT. HotHawk: `GET /v1/threads/search?email=<address>&workspaceId=<ws>`,
+   then `threads_messages_get` - the newest outbound message is sent, not a draft (a new
+   HotHawk email only gets its thread id here, after it is sent). Found -> keep the thread
+   id and the mailbox it went from. Not found / still a draft -> do NOT close that person's
+   task; tell her "<Name>'s email still looks unsent in <Gmail/HotHawk>" and ask. Her
+   "I sent Lulu's myself" from another mailbox -> search that person's address across her
+   Gmail and the principal's workspace for today's message; if nothing turns up, close it
+   on her word and write `Thread: unknown` (so the next round searches).
 1. Add a note on the task: `Emailed <M/D> from <mailbox>. Subject: <subject>.` (when two
-   people shared one email, add `Sent to <both names>`), and mark the task done. Leave the
-   Outcome field blank - nobody was called.
+   people shared one email, add `Sent to <both names>`), then the two "Thread on file" lines
+   (below), and mark the task done. Leave the Outcome field blank - nobody was called.
 2. Once ALL of that person's tasks from this run are done (the call task, if there was a
    call, and the email task) create ONE touch-base task (Marcella 2026-12-15: "once both
    tasks are done, you close them out and create another one to touch base in 7 days"),
@@ -557,10 +687,11 @@ For each person she confirms:
    quotes/deals" - "with quotes" = the email task is linked to a deal. Ask for the dates
    again on the next run rather than reusing these. Its TYPE depends on the phone number:
    - person has a phone -> type `call`: `<Principal>: call <First>, touch base after <M/D>
-     email` - note: phone number and extension, the email's subject and mailbox.
+     email` - note: phone number and extension, the email's subject, then the two "Thread on
+     file" lines (the after-call email will go in that thread).
    - no phone -> type `email`: `<Principal>: email <First>, touch base after <M/D> email` -
-     note: the subject, the mailbox it went from (the next email goes from the same mailbox)
-     and the HotHawk thread id or Gmail thread if known.
+     note: the subject, then the two "Thread on file" lines (the next email goes in that
+     thread, from that mailbox).
    Check the title with `scripts/check_subject.sh`. Skip it when a connected call already
    set a task on an agreed date (3c) - that task is the touch-base.
 3. If she already has an open follow-up for that person (e.g. one made earlier in the
@@ -570,7 +701,9 @@ For each person she confirms:
    asks.
 
 Then a short table (person, task closed, the two new tasks with dates) and the Stage 4
-re-check: every confirmed person has an open email task and an open call task. No push
+re-check: every confirmed person has an open email task and an open call task, and every
+task closed or created in this step carries the two "Thread on file" lines (list anyone
+left at `Thread: unknown`, and anyone held back as "still looks unsent"). No push
 notification in email-only mode - she is at the screen.
 
 ## Mid-session entry

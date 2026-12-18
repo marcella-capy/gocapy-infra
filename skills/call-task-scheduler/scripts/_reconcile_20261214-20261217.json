@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-14",
+  "date_end": "2026-12-17",
+  "done_calls": 35,
+  "to_subscribe": [
+    {
+      "person_id": 76183,
+      "principal": "lnp",
+      "first_name": "Angelica",
+      "last_name": "Pineda",
+      "email": "apineda@relativityspace.com",
+      "company_name": "Relativity Space",
+      "phone": "(562) 581-4441",
+      "title": "Indirect Senior Procurement Specialist",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 111227
+    },
+    {
+      "person_id": 81158,
+      "principal": "lnp",
+      "first_name": "Bryan",
+      "last_name": "Riggs",
+      "email": "briggs@relativityspace.com",
+      "company_name": "Relativity Space",
+      "phone": "(614) 273-5741",
+      "title": "Director, Materials & Weld Development",
+      "workspace_id": "04972960-6538-4472-b94e-36d87481b1c5",
+      "sequence_id": "532ff222-9db3-4344-b292-09eaa35eb62f",
+      "done_activity_id": 111230
+    }
+  ],
+  "skipped": []
+}

@@ -28,7 +28,7 @@ const SELF_URL =
 const DISCORD_WEBHOOK =
   "https://discord.com/api/webhooks/1473044894464610589/S6HjSesnsr8lj0n_HQVUu6fPEtB5BbmabObEFisf9wki-Uhs1NL3LLcOPjwPjKMzh9T4";
 
-const RECORD_MODE = false; // all 10 greetings recorded 2026-08-21
+const RECORD_MODE = false; // 12 generic team greetings recorded 2026-12-17 (no persona names)
 const ADMINS = ["+19495245765", "+12247279327"]; // Marcella: GV work line + cell
 
 const JON = "+12625013771";
@@ -80,6 +80,7 @@ const LINES: Record<string, Line> = {
   "+19495932799": { name: "Harvey Vogel", persona: "Julia" },
   "+19495932812": { name: "A.T. Wall", persona: "Karine" },
   "+19495461242": { name: "Workplace", persona: "Sabrina" }, // bought 2026-11-19
+  "+19495932034": { name: "Delaware Dynamics", persona: "Liliane" }, // bought 2026-12-16
 };
 
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -558,11 +559,13 @@ async function saveVoicemail(
   }
 }
 
+// Generic team greeting (Marcella 2026-12-17): these lines belong to the whole
+// team, never one persona. Plays only when a line has no recorded greeting.
 function ttsGreeting(line: Line): string {
   return (
-    `Hi, you've reached ${line.persona} with ${line.name}. ` +
-    "I can't take your call right now. Please leave your name, number, and " +
-    "company after the tone, and I'll get back to you shortly."
+    `You've reached the independent sales team for ${line.name}. ` +
+    "We can't take your call right now. Please leave your name, company, and " +
+    "number after the tone, and someone from our team will get back to you shortly."
   );
 }
 

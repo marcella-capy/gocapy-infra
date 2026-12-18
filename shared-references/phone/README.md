@@ -23,6 +23,12 @@ Shift split on `America/Chicago` (named zone, so DST follows itself):
 | 12:00am - 12:59pm | Ericka | Jon |
 | 1:00pm - 11:59pm | Jon | Ericka |
 
+Greetings (2026-12-17): every line plays a GENERIC TEAM greeting Marcella recorded
+("You've reached the independent sales team for <Principal>..."), never a persona name -
+the lines are shared by the whole team. To re-record: set `RECORD_MODE = true`, deploy,
+she calls each line from a number in `ADMINS`, then set it back to false and deploy.
+A line with no recording falls back to the same wording spoken by TTS (`ttsGreeting`).
+
 Each leg rings 15s. Both missed -> the principal's recorded greeting, then voicemail,
 which is re-hosted to Supabase storage, logged to `phone_voicemails`, and posted to
 Discord. Before v10 both phones rang simultaneously, 24/7.

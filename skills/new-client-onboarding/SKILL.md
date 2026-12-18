@@ -39,7 +39,19 @@ config/signature, skip questions already answered by existing setup).
 6. **HotHawk workspace** — **every client gets its OWN workspace.** New client →
    create one via `POST /v1/workspaces` `{name, currencyCode:"USD"}`, then
    `PATCH /v1/workspaces/{id}` with `isAiCategorisationEnabled:false`. Existing
-   client → their own workspace. (The shared "Bottom Shelf" catch-all was split
+   client → their own workspace. **Do this on DAY 1, before warm-up** (Marcella
+   2026-12-16): the warmup tag lives in the workspace and mailboxes cannot connect
+   without it. Use `scripts/clone_workspace_settings.py --target "<Name>" --create`
+   (dry run shows what it copies from an existing principal's workspace, default
+   General Foundry), then `--apply` on her yes; it forces AI categorisation off and
+   reads the settings back. Then `hothawk-label-automation/scripts/ensure_labels.py`
+   + `register_webhooks.py` for the new workspace.
+   **Multi-division client** (one company, divisions selling to different buyers,
+   e.g. Delaware Dynamics = die casting + large-part CNC): ONE workspace named after
+   the company, but each division is its own principal with its own slug, domain
+   set, BDR row, PlusVibe tag, warmup word, campaign and Supabase `workspaces` row
+   listing ONLY its domains (load-bearing on a shared workspace). See
+   go-capy-outreach `onboard-new-principal/references/checklist.md`. (The shared "Bottom Shelf" catch-all was split
    up and deleted 2026-07-31 — do not recreate that pattern. The one exception
    is the Harvey Vogel opcos, who share **HV OpCos** by design.)
 7. **How many domains** to target (she picks the final list manually)
@@ -63,6 +75,12 @@ Ask all of these up front in one question set. Do not proceed until answered.
    `py go-capy-outreach/skills/domain-health/scripts/add_hetrix_monitor.py <domains...>`
    (see Step 8.5 of the `purchasing-domains-porkbun` skill — this is separate from and
    does not touch `inventory.json`, which is auto-generated elsewhere).
+6.6. **Domain Renewal tab** (Marcella 2026-12-16, every purchase, no ask): add the new domains to the
+   "Domain Renewal" tab of the Cold Outreach Domains sheet and refresh Registered On / Expires on /
+   Auto Renewal for every Porkbun row:
+   `py go-capy-outreach/skills/domain-rotation/scripts/renewal_tab_sync.py --add <domains...> --principal "<Name>" --apply`
+6.7. **BDR name + phone line on tab 1.0** (same day): BDR name in col D; buy the principal's 949 Telnyx
+   line and wire it (go-capy-outreach `onboard-new-principal` SKILL.md step 3a), number in col E.
 7. **Supabase `workspaces` row** — create/update the client's row with its own
    `hothawk_workspace_id`. `sending_domains` is only load-bearing on a SHARED
    workspace (today just HV OpCos); if this client is an HV opco, seed its

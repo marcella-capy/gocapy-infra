@@ -99,7 +99,7 @@ Per-client templates live in `gocapy-infra/shared-references/signatures/<slug>.m
   rollout — one number per principal, forwards to the sales reps with the principal shown
   as caller ID). Current map: Patriot `949-593-2145`, VRC `949-409-0482`, Alpha Grainger
   `949-312-6568`, Tech-Max `949-409-0384`, LNP `949-593-2811`, Franklin `949-593-2774`,
-  General Foundry `949-593-2822`, Shellcast `949-593-2786`, Workplace `949-546-1242`, Harvey Vogel/Seconn
+  General Foundry `949-593-2822`, Shellcast `949-593-2786`, Workplace `949-546-1242`, Delaware Dynamics `949-593-2034` (both divisions, Liliane Moreno), Harvey Vogel/Seconn
   `949-593-2799`, ATW `949-593-2812`, Megatech `949-209-9625`, Capy `949-209-9625`.
   A NEW principal needs its own Telnyx number bought and wired first — ask Marcella.
   The old shared numbers (`949-524-5765`, `949-436-6696`, `949-820-8005`) are personal

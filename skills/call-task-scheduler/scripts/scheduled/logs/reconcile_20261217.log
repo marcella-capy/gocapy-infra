@@ -1,0 +1,18 @@
+﻿=== 2026-12-17T13:02:01.7223485-08:00 call-task-reconcile START ===
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\reconcile_done_calls.py --since 2026-12-14
+  to-subscribe: Angelica Pineda <apineda@relativityspace.com> (Relativity Space) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+  to-subscribe: Bryan Riggs <briggs@relativityspace.com> (Relativity Space) -> seq 532ff222-9db3-4344-b292-09eaa35eb62f [lnp]
+RESULT: ok - 35 done calls on 2026-12-14..2026-12-17, 2 to-subscribe, 0 skipped -> _reconcile_20261214-20261217.json
+
+$ C:\Users\marce\.claude\plugins\marketplaces\gocapy-infra\skills\call-task-scheduler\scripts\hothawk_subscribe.py --artifact _reconcile_20261214-20261217.json --apply
+  found lead 2ed66346-a557-4a34-a919-d2301d7999b5: Angelica Pineda <apineda@relativityspace.com> (Relativity Space)
+  found lead 83384f1f-f58a-4b65-85b9-c99304cce533: Bryan Riggs <briggs@relativityspace.com> (Relativity Space)
+  bulk-added 2 leads to list 'voicemail-called-lnp' (64b8b24a-ec17-4afe-aecf-f4fd6bf774dd)
+  appended list to campaign 532ff222-9db3-4344-b292-09eaa35eb62f
+  enrolled 2 leads into campaign 532ff222-9db3-4344-b292-09eaa35eb62f
+  tagged 2 leads 'voicemail'
+RESULT: ok - marked 2 subscribed, 0 sibling activities auto-closed
+RESULT: ok - 2 leads pushed to list/campaign/tag
+
+RESULT: ok - 2 people loaded into HotHawk since 2026-12-14 (_reconcile_20261214-20261217.json)
+=== 2026-12-17T13:02:26.0317265-08:00 call-task-reconcile END (exit 0) ===

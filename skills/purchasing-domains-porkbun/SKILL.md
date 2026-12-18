@@ -260,6 +260,19 @@ separate, independent registration that must happen for every new domain regardl
 mailbox status. Duplicate registrations are reported as `[SKIP]`, not an error — safe
 to re-run.
 
+### Step 8.6 — Add the new domain(s) to the Domain Renewal tab (every purchase)
+
+Marcella 2026-12-16: every bought domain goes on the "Domain Renewal" tab of the Cold Outreach
+Domains sheet (Principal = SENDING, Type = Porkbun, Registered On, Expires on, Auto Renewal, col H =
+the principal). The same run refreshes Registered On / Expires on / Auto Renewal for every Porkbun
+row from Porkbun, so the tab never drifts:
+
+```
+py go-capy-outreach/skills/domain-rotation/scripts/renewal_tab_sync.py --add domain1.com domain2.com --principal "<Principal>" --apply
+```
+
+Dry run first (no `--apply`) shows the rows. Only cols D-F of Porkbun rows are ever overwritten.
+
 ### Step 9 — Confirm purchases and configuration
 
 After all registration and nameserver calls complete, output:
